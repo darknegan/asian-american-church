@@ -1,6 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "asian-american-church",
+  "account_id": "fc374ecfa1cade38c7426e330c32f8ec",
   "compatibility_date": "2026-05-09",
   "observability": {
     "enabled": true

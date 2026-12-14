@@ -8,12 +8,13 @@
     >
       <img
         class="header__logo"
-        [ngSrc]="headerLogoSrc"
-        [ngSrcset]="headerLogoSrcset"
+        [src]="headerLogoSrc"
+        [srcset]="headerLogoSrcset"
         width="738"
         height="160"
-        priority
         alt="Gospel Community Church"
+        fetchpriority="high"
+        decoding="async"
       />
     </a>
 

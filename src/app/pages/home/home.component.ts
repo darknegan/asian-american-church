@@ -4,11 +4,6 @@ import { RouterLink } from '@angular/router';
 
 import { CHURCH_IMAGES } from '../../shared/church-assets';
 
-interface HeroStat {
-  readonly value: string;
-  readonly label: string;
-}
-
 interface MarqueePhoto {
   readonly src: string;
   readonly label: string;
@@ -60,13 +55,6 @@ export class HomeComponent implements OnInit, OnDestroy {
       this.startAutoplay();
     }
   };
-
-  readonly stats: readonly HeroStat[] = [
-    { value: '1883', label: 'Serving Rogers since' },
-    { value: 'SBC', label: 'Southern Baptist · Baptist Faith & Message' },
-    { value: 'Matt 28', label: 'Making disciples of all nations' },
-    { value: 'Rogers', label: 'Olive Street campus · NWA' },
-  ];
 
   readonly marquee: readonly MarqueePhoto[] = [
     {
@@ -123,7 +111,7 @@ export class HomeComponent implements OnInit, OnDestroy {
     {
       eyebrow: 'Sundays',
       title: 'Worship service',
-      meta: 'Olive Street campus · Asian American worship 9:30am',
+      meta: 'Sundays · English worship 9:30 am',
       body: 'Teaching, communion rhythms, and sending prayers to close.',
       image: CHURCH_IMAGES.worship,
       alt: 'Congregation worshipping with lifted hands',

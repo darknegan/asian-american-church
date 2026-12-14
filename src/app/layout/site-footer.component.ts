@@ -33,10 +33,6 @@ export class SiteFooterComponent {
     {
       title: 'Visit',
       links: [
-        {
-          label: '626 W Olive St, Rogers, AR 72756',
-          href: 'https://www.google.com/maps/search/?api=1&query=626+W+Olive+St,+Rogers,+AR+72756',
-        },
         { label: 'Service times & directions', route: '/about' },
         { label: 'Plan a visit', route: '/about' },
         { label: 'About us', route: '/about' },
@@ -53,7 +49,6 @@ export class SiteFooterComponent {
     {
       title: 'Connect',
       links: [
-        { label: 'Call (479) 636-3451', href: 'tel:+14796363451' },
         { label: CONTACT_EMAIL, href: CONTACT_MAILTO },
         { label: 'Giving', href: CHURCH_CENTER_GIVING_URL },
         { label: 'Member Login', href: CHURCH_CENTER_LOGIN_URL },

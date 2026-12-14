@@ -11,14 +11,6 @@
           humility and joy. We honor Asian heritage and American context together, sent to make
           disciples of all nations.
         </p>
-        <dl class="hero__meta">
-          @for (m of meta; track m.label) {
-            <div class="hero__meta-item">
-              <dt>{{ m.label }}</dt>
-              <dd>{{ m.value }}</dd>
-            </div>
-          }
-        </dl>
       </div>
 
       <div class="hero__media">
@@ -81,8 +73,8 @@
           <h2 id="beliefs-heading" class="beliefs-section__title">Our faith in brief.</h2>
         </div>
         <p class="beliefs-section__intro">
-          These statements summarize core Christian doctrines and our practice — anchored in Scripture
-          and consistent with historic Baptist conviction. Expand each belief to read supporting
+          These statements summarize core Christian doctrines and our practice — anchored in Scripture.
+          Expand each belief to read supporting
           passages, and hover any reference to see the verse in the English Standard Version.
         </p>
       </div>
@@ -140,36 +132,6 @@
     </div>
   </section>
 
-  <section class="timeline" aria-labelledby="timeline-heading">
-    <div class="gc-container">
-      <div class="timeline__head">
-        <div>
-          <p class="gc-eyebrow">Our story</p>
-          <h2 id="timeline-heading" class="timeline__title">A long story of faithfulness.</h2>
-        </div>
-        <p class="timeline__intro">
-          Our congregation carries a long story of faithfulness in Rogers — from a small gathering in
-          1883 to a church family pointing every generation to Jesus.
-        </p>
-      </div>
-
-      <ol class="timeline__list">
-        @for (m of milestones; track m.year; let first = $first; let last = $last) {
-          <li class="timeline__item">
-            <div class="timeline__dotRow">
-              <span class="timeline__line" [class.timeline__line--hidden]="first" aria-hidden="true"></span>
-              <span class="timeline__pip" aria-hidden="true"></span>
-              <span class="timeline__line" [class.timeline__line--hidden]="last" aria-hidden="true"></span>
-            </div>
-            <p class="timeline__year">{{ m.year }}</p>
-            <p class="timeline__subtitle">{{ m.title }}</p>
-            <p class="timeline__body">{{ m.body }}</p>
-          </li>
-        }
-      </ol>
-    </div>
-  </section>
-
   <section class="leaders" aria-labelledby="leaders-heading">
     <div class="gc-container">
       <div class="leaders__head">
@@ -213,10 +175,9 @@
         <p class="gc-eyebrow">Come see us</p>
         <h2 id="closing-heading" class="closing__title">We&rsquo;ll keep a seat warm for you.</h2>
         <p class="closing__body">
-          Worship with us at the Olive Street campus — 626 W Olive Street, Rogers, AR 72756. Call
-          <a href="tel:+14796363451" class="closing__link">(479) 636-3451</a> or email
-          <a [href]="'mailto:' + contactEmail" class="closing__link">{{ contactEmail }}</a>.
-          Service times and directions are on our
+          We would love to meet you. Email
+          <a [href]="'mailto:' + contactEmail" class="closing__link">{{ contactEmail }}</a> or browse
+          service times and directions on our
           <a routerLink="/about" class="closing__link">About page</a>.
         </p>
         <div class="closing__actions">

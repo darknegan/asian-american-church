@@ -8,14 +8,14 @@ This document summarizes how the **asian-american-church** repository is structu
 
 ## 1. Purpose and positioning
 
-The application is a **marketing and information site** for **First Baptist Rogers — Asian American Congregation** (Rogers, Arkansas). It presents:
+The application is a **marketing and information site** for **Gospel Community Church**. It presents:
 
-- Who the congregation is and how it relates to the parent church ([fbcrogers.org](https://www.fbcrogers.org/)).
+- Who the congregation is, what we believe, and how to visit or connect.
 - Worship rhythms, welcome messaging, and pastoral leadership.
 - A **statement-of-faith style** “what we believe” section with expandable panels and ESV scripture excerpts.
 - An **events experience** with category filtering over **static, hand-authored** event data (not a live calendar API).
 
-The tone and imagery emphasize **cross-cultural welcome**, multi-generational ministry, and alignment with **Southern Baptist** framing (e.g., Baptist Faith & Message references in copy).
+The tone and imagery emphasize **cross-cultural welcome** and multi-generational ministry.
 
 ---
 
@@ -141,8 +141,8 @@ Sections include hero, image marquee/slider, welcome block with scripture card (
 - Narrative hero, mission statement, three pillars (Worship / Formation / Mission).
 - **Beliefs accordion**: `openBelief` signal toggles one panel at a time; first belief opens by default when data exists. Markup uses **`aria-expanded`**, **`aria-controls`**, **`hidden`**, and **`role="region"`** for panels.
 - **Scripture tooltips**: references rendered as focusable spans with CSS tooltips; full verse text is stored in **`about-beliefs.data.ts`** with an explicit **ESV copyright** notice in the file header.
-- **Timeline**: milestones from 1883 through “Today,” including campus moves (e.g., Pleasant Grove, 2025 worship center) framed as shared **First Baptist Rogers** history.
 - **Leaders**: three pastors (“Ger”, “Robert”, “KFC”) with bios and images from **`CHURCH_IMAGES`**.
+- *(Removed from site copy, 2026-12)* historical timeline (1883 founding, campus milestones) and legacy address / affiliation facts — no longer rendered on About or Home.
 
 ### 4.3 Events (`EventsComponent`)
 
@@ -251,7 +251,7 @@ asian-american-church/
 
 ## 10. Summary
 
-The project is a **polished, content-rich Angular 21 SPA** tailored to a **specific congregation**, with strong emphasis on **visual storytelling** (WebP photography, carousel, timelines), **accessible markup**, and **static editorial data**. It is **deployed as static assets on Cloudflare** with SPA fallback.
+The project is a **polished, content-rich Angular 21 SPA** tailored to a **specific congregation**, with strong emphasis on **visual storytelling** (WebP photography, carousel), **accessible markup**, and **static editorial data**. It is **deployed as static assets on Cloudflare** with SPA fallback.
 
 The **global chrome** now includes a **deliberately simple responsive header**: at **`961px` width and above**, users see **centered primary links** and **Plan a visit** on the bar; at **`960px` and below**, those elements hide and a **three-bar toggle** reveals **`#mobile-links`** — an **in-header dropdown strip** listing the same routes plus **Plan a visit**, implemented to align with **`mustard-seed-solutions`**’s **`NavComponent`** (no modal overlay, no body scroll lock). State is a single **`mobileOpen`** signal with **`toggleMobile`** / **`closeMobile`**.
 

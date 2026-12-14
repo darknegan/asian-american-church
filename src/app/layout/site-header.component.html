@@ -3,34 +3,49 @@
     <a
       class="header__brand"
       routerLink="/"
-      aria-label="First Baptist Rogers — Asian American Congregation home"
+      aria-label="Gospel Community Church home"
       (click)="closeMobile()"
     >
-      <span class="header__title">First Baptist Rogers</span>
-      <span class="header__subtitle">Asian American Congregation</span>
+      <img
+        class="header__logo"
+        [src]="headerLogoSrc"
+        [srcset]="headerLogoSrcset"
+        width="738"
+        height="160"
+        alt="Gospel Community Church"
+        fetchpriority="high"
+        decoding="async"
+      />
     </a>
 
     <nav class="header__nav" aria-label="Main navigation">
       <ul class="header__list">
-        @for (item of navItems; track item.path) {
+        @for (item of navItems; track item.label) {
           <li class="header__item">
-            <a
-              class="header__link"
-              [routerLink]="item.path"
-              routerLinkActive="header__link--active"
-              [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
-            >
-              <span class="header__label">{{ item.label }}</span>
-              <span class="header__dot" aria-hidden="true"></span>
-            </a>
+            @if (item.href) {
+              <a class="header__link" [href]="item.href">
+                <span class="header__label">{{ item.label }}</span>
+                <span class="header__dot" aria-hidden="true"></span>
+              </a>
+            } @else {
+              <a
+                class="header__link"
+                [routerLink]="item.path"
+                routerLinkActive="header__link--active"
+                [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
+              >
+                <span class="header__label">{{ item.label }}</span>
+                <span class="header__dot" aria-hidden="true"></span>
+              </a>
+            }
           </li>
         }
       </ul>
     </nav>
 
     <div class="header__cta">
-      <a routerLink="/about" class="gc-btn gc-btn--dark header__cta-btn">
-        Plan a visit
+      <a [href]="contactMailto" class="gc-btn gc-btn--dark header__cta-btn">
+        Contact us
         <span class="gc-arrow" aria-hidden="true">&rarr;</span>
       </a>
     </div>
@@ -50,19 +65,25 @@
   </div>
 
   <div id="mobile-links" class="header__mobile" [class.is-open]="mobileOpen()">
-    @for (item of navItems; track item.path) {
-      <a
-        class="header__mobile-link"
-        [routerLink]="item.path"
-        routerLinkActive="header__mobile-link--active"
-        [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
-        (click)="closeMobile()"
-      >
-        {{ item.label }}
-      </a>
+    @for (item of navItems; track item.label) {
+      @if (item.href) {
+        <a class="header__mobile-link" [href]="item.href" (click)="closeMobile()">
+          {{ item.label }}
+        </a>
+      } @else {
+        <a
+          class="header__mobile-link"
+          [routerLink]="item.path"
+          routerLinkActive="header__mobile-link--active"
+          [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
+          (click)="closeMobile()"
+        >
+          {{ item.label }}
+        </a>
+      }
     }
-    <a routerLink="/about" class="gc-btn gc-btn--dark header__mobile-cta" (click)="closeMobile()">
-      Plan a visit
+    <a [href]="contactMailto" class="gc-btn gc-btn--dark header__mobile-cta" (click)="closeMobile()">
+      Contact us
       <span class="gc-arrow" aria-hidden="true">&rarr;</span>
     </a>
   </div>

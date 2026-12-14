@@ -23,27 +23,17 @@
 
 .header__brand {
   display: inline-flex;
-  flex-direction: column;
-  gap: 2px;
+  flex-shrink: 0;
+  align-items: center;
   text-decoration: none;
   color: inherit;
 }
 
-.header__title {
-  font-family: var(--gc-font-display);
-  font-weight: 600;
-  font-size: 1.375rem;
-  line-height: 1.1;
-  letter-spacing: -0.01em;
-}
-
-.header__subtitle {
-  font-family: var(--gc-font-body);
-  font-weight: 500;
-  font-size: 0.625rem;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--gc-text-accent);
+.header__logo {
+  display: block;
+  width: auto;
+  height: clamp(2.5rem, 6vw, 3.5rem);
+  max-width: min(100%, 15.5rem);
 }
 
 .header__nav {
@@ -192,10 +182,6 @@
 @media (max-width: 640px) {
   .header__inner {
     gap: var(--gc-s-4);
-  }
-
-  .header__title {
-    font-size: 1.125rem;
   }
 
   .header__cta-btn {

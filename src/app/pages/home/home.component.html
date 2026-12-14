@@ -17,7 +17,7 @@
     <div class="hero__content gc-container">
       <div class="hero__pill">
         <span class="hero__pill-dot" aria-hidden="true"></span>
-        Sundays · 9:30 am · Olive Street campus · English worship
+        Sundays · 9:30 am · English worship
       </div>
 
       <h1 id="hero-heading" class="hero__title">
@@ -26,9 +26,8 @@
 
       <div class="hero__col">
         <p class="hero__lede">
-          We are the Asian American Congregation of First Baptist Rogers — a Christ-centered
-          community celebrating Asian American heritage while welcoming every neighbor. Come as you
-          are; leave a little more known.
+          Gospel Community Church is a Christ-centered community celebrating Asian American heritage
+          while welcoming every neighbor. Come as you are; leave a little more known.
         </p>
         <div class="hero__actions">
           <a routerLink="/events" class="gc-btn gc-btn--primary">
@@ -39,14 +38,30 @@
         </div>
       </div>
 
-      <dl class="hero__stats">
-        @for (stat of stats; track stat.label) {
-          <div class="hero__stat">
-            <dt class="hero__stat-value">{{ stat.value }}</dt>
-            <dd class="hero__stat-label">{{ stat.label }}</dd>
-          </div>
-        }
-      </dl>
+    </div>
+  </section>
+
+  <section class="mission" aria-labelledby="mission-statement-heading">
+    <div class="mission__orb mission__orb--teal" aria-hidden="true"></div>
+    <div class="mission__orb mission__orb--terracotta" aria-hidden="true"></div>
+
+    <div class="gc-container mission__inner">
+      <div class="mission__statements">
+        <div class="mission__block">
+          <p class="gc-eyebrow mission__eyebrow">Mission Statement</p>
+          <h2 id="mission-statement-heading" class="mission__title">
+            To glorify God by knowing Christ and making Him known.
+          </h2>
+        </div>
+        <div class="mission__block">
+          <p class="gc-eyebrow mission__eyebrow">Vision Statement</p>
+          <h2 id="vision-statement-heading" class="mission__title">
+            To bring gospel renewal throughout the tri-state (Arkansas, Missouri, and Oklahoma) area
+            in making disciples with a primary focus on serving the English-speaking Asian American
+            community.
+          </h2>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -204,8 +219,8 @@
     <div class="gc-container newsletter__inner">
       <p class="gc-eyebrow newsletter__eyebrow">Weekly digest</p>
       <h2 id="newsletter-heading" class="newsletter__title">
-        Visiting soon?<br />
-        Let us save you a seat.
+        Stay in the loop<br />
+        with our church family.
       </h2>
       <p class="newsletter__sub">
         Short weekly emails with the coming Sunday&rsquo;s theme, events, and a friendly hello

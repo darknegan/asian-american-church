@@ -44,8 +44,8 @@
     </nav>
 
     <div class="header__cta">
-      <a routerLink="/about" class="gc-btn gc-btn--dark header__cta-btn">
-        Plan a visit
+      <a [href]="contactMailto" class="gc-btn gc-btn--dark header__cta-btn">
+        Contact us
         <span class="gc-arrow" aria-hidden="true">&rarr;</span>
       </a>
     </div>
@@ -82,8 +82,8 @@
         </a>
       }
     }
-    <a routerLink="/about" class="gc-btn gc-btn--dark header__mobile-cta" (click)="closeMobile()">
-      Plan a visit
+    <a [href]="contactMailto" class="gc-btn gc-btn--dark header__mobile-cta" (click)="closeMobile()">
+      Contact us
       <span class="gc-arrow" aria-hidden="true">&rarr;</span>
     </a>
   </div>

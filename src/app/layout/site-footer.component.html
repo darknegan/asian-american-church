@@ -16,22 +16,20 @@
         </p>
       </div>
 
-      @for (col of columns; track col.title) {
-        <div class="footer__col">
-          <p class="footer__col-title">{{ col.title }}</p>
-          <ul class="footer__links">
-            @for (link of col.links; track link.label) {
-              <li>
-                @if (link.route) {
-                  <a [routerLink]="link.route" class="footer__link">{{ link.label }}</a>
-                } @else {
-                  <a [href]="link.href" class="footer__link">{{ link.label }}</a>
-                }
-              </li>
-            }
-          </ul>
-        </div>
-      }
+      <div class="footer__col">
+        <p class="footer__col-title">Links</p>
+        <ul class="footer__links">
+          @for (link of links; track link.label) {
+            <li>
+              @if (link.route) {
+                <a [routerLink]="link.route" class="footer__link">{{ link.label }}</a>
+              } @else {
+                <a [href]="link.href" class="footer__link">{{ link.label }}</a>
+              }
+            </li>
+          }
+        </ul>
+      </div>
     </div>
 
     <hr class="footer__divider" />
@@ -40,17 +38,6 @@
       <p class="footer__copy">
         &copy; {{ year }} {{ siteName }}. All rights reserved.
       </p>
-      <ul class="footer__socials">
-        @for (s of socials; track s.label) {
-          <li>
-            @if (s.route) {
-              <a [routerLink]="s.route" class="footer__social">{{ s.label }}</a>
-            } @else {
-              <a [href]="s.href" class="footer__social">{{ s.label }}</a>
-            }
-          </li>
-        }
-      </ul>
     </div>
   </div>
 </footer>

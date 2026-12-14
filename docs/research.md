@@ -142,7 +142,7 @@ Sections include hero, image marquee/slider, welcome block with scripture card (
 - **Beliefs accordion**: `openBelief` signal toggles one panel at a time; first belief opens by default when data exists. Markup uses **`aria-expanded`**, **`aria-controls`**, **`hidden`**, and **`role="region"`** for panels.
 - **Scripture tooltips**: references rendered as focusable spans with CSS tooltips; full verse text is stored in **`about-beliefs.data.ts`** with an explicit **ESV copyright** notice in the file header.
 - **Leaders**: three pastors (“Ger”, “Robert”, “KFC”) with bios and images from **`CHURCH_IMAGES`**.
-- *(Removed from site copy, 2025-12)* historical timeline (1883 founding, campus milestones) and legacy address / affiliation facts — no longer rendered on About or Home.
+- *(Removed from site copy, 2026-12)* historical timeline (1883 founding, campus milestones) and legacy address / affiliation facts — no longer rendered on About or Home.
 
 ### 4.3 Events (`EventsComponent`)
 

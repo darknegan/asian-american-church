@@ -175,16 +175,13 @@
         <p class="gc-eyebrow">Come see us</p>
         <h2 id="closing-heading" class="closing__title">We&rsquo;ll keep a seat warm for you.</h2>
         <p class="closing__body">
-          We would love to meet you. Email
-          <a [href]="'mailto:' + contactEmail" class="closing__link">{{ contactEmail }}</a> or browse
-          service times and directions on our
-          <a routerLink="/about" class="closing__link">About page</a>.
+          Have questions about visiting? Email us at
+          <a [href]="'mailto:' + contactEmail" class="closing__link">{{ contactEmail }}</a>.
         </p>
         <div class="closing__actions">
-          <a routerLink="/about" class="gc-btn gc-btn--dark">
-            Plan a visit <span class="gc-arrow" aria-hidden="true">&rarr;</span>
+          <a routerLink="/events" class="gc-btn gc-btn--dark">
+            See events <span class="gc-arrow" aria-hidden="true">&rarr;</span>
           </a>
-          <a routerLink="/events" class="gc-btn gc-btn--ghost">See events</a>
         </div>
       </div>
       <figure class="closing__figure">

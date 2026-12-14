@@ -8,9 +8,9 @@ This document summarizes how the **asian-american-church** repository is structu
 
 ## 1. Purpose and positioning
 
-The application is a **marketing and information site** for **First Baptist Rogers — Asian American Congregation** (Rogers, Arkansas). It presents:
+The application is a **marketing and information site** for **Gospel Community Church** (Rogers, Arkansas). It presents:
 
-- Who the congregation is and how it relates to the parent church ([fbcrogers.org](https://www.fbcrogers.org/)).
+- Who the congregation is, what we believe, and how to visit or connect.
 - Worship rhythms, welcome messaging, and pastoral leadership.
 - A **statement-of-faith style** “what we believe” section with expandable panels and ESV scripture excerpts.
 - An **events experience** with category filtering over **static, hand-authored** event data (not a live calendar API).
@@ -141,7 +141,7 @@ Sections include hero, image marquee/slider, welcome block with scripture card (
 - Narrative hero, mission statement, three pillars (Worship / Formation / Mission).
 - **Beliefs accordion**: `openBelief` signal toggles one panel at a time; first belief opens by default when data exists. Markup uses **`aria-expanded`**, **`aria-controls`**, **`hidden`**, and **`role="region"`** for panels.
 - **Scripture tooltips**: references rendered as focusable spans with CSS tooltips; full verse text is stored in **`about-beliefs.data.ts`** with an explicit **ESV copyright** notice in the file header.
-- **Timeline**: milestones from 1883 through “Today,” including campus moves (e.g., Pleasant Grove, 2025 worship center) framed as shared **First Baptist Rogers** history.
+- **Timeline**: milestones from 1883 through “Today,” including campus moves (e.g., Pleasant Grove, 2025 worship center) framed as **Gospel Community Church** history in Rogers.
 - **Leaders**: three pastors (“Ger”, “Robert”, “KFC”) with bios and images from **`CHURCH_IMAGES`**.
 
 ### 4.3 Events (`EventsComponent`)

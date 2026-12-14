@@ -1,10 +1,8 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import {
-  CHURCH_CENTER_GIVING_URL,
-  CHURCH_CENTER_LOGIN_URL,
-} from '../shared/church-center.urls';
+import { CHURCH_CENTER_GIVING_URL, CHURCH_CENTER_LOGIN_URL } from '../shared/church-center.urls';
+import { CONTACT_EMAIL, CONTACT_MAILTO, SITE_NAME } from '../shared/site.constants';
 
 export interface FooterColumn {
   readonly title: string;
@@ -27,6 +25,8 @@ export interface FooterLink {
 })
 export class SiteFooterComponent {
   readonly footerLogoSrc = 'gcc-logo-stacked.png';
+  readonly siteName = SITE_NAME;
+  readonly contactEmail = CONTACT_EMAIL;
   readonly year = new Date().getFullYear();
 
   readonly columns: readonly FooterColumn[] = [
@@ -37,35 +37,34 @@ export class SiteFooterComponent {
           label: '626 W Olive St, Rogers, AR 72756',
           href: 'https://www.google.com/maps/search/?api=1&query=626+W+Olive+St,+Rogers,+AR+72756',
         },
-        { label: 'Service times & directions', href: 'https://www.fbcrogers.org/' },
-        { label: 'Plan a visit', href: 'https://www.fbcrogers.org/' },
-        { label: 'About this congregation', route: '/about' },
+        { label: 'Service times & directions', route: '/about' },
+        { label: 'Plan a visit', route: '/about' },
+        { label: 'About us', route: '/about' },
       ],
     },
     {
       title: 'Community',
       links: [
         { label: 'About us', route: '/about' },
-        { label: 'Our beliefs (FBC Rogers)', href: 'https://www.fbcrogers.org/about' },
+        { label: 'Our beliefs', route: '/about' },
         { label: 'Events', route: '/events' },
-        { label: 'Main church website', href: 'https://www.fbcrogers.org/' },
       ],
     },
     {
       title: 'Connect',
       links: [
         { label: 'Call (479) 636-3451', href: 'tel:+14796363451' },
-        { label: 'info@fbcrogers.org', href: 'mailto:info@fbcrogers.org' },
+        { label: CONTACT_EMAIL, href: CONTACT_MAILTO },
         { label: 'Giving', href: CHURCH_CENTER_GIVING_URL },
         { label: 'Member Login', href: CHURCH_CENTER_LOGIN_URL },
-        { label: 'Contact', href: 'mailto:info@fbcrogers.org' },
+        { label: 'Contact', href: CONTACT_MAILTO },
       ],
     },
   ];
 
   readonly socials: readonly FooterLink[] = [
-    { label: 'Church website', href: 'https://www.fbcrogers.org/' },
-    { label: 'About FBC Rogers', href: 'https://www.fbcrogers.org/about' },
-    { label: 'Email', href: 'mailto:info@fbcrogers.org' },
+    { label: 'About us', route: '/about' },
+    { label: 'Events', route: '/events' },
+    { label: 'Email', href: CONTACT_MAILTO },
   ];
 }

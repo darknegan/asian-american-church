@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { CHURCH_IMAGES } from '../../shared/church-assets';
+import { CONTACT_EMAIL } from '../../shared/site.constants';
 import { BELIEFS, type Belief } from './about-beliefs.data';
 
 interface Meta {
@@ -40,9 +41,10 @@ interface Leader {
 })
 export class AboutComponent {
   readonly images = CHURCH_IMAGES;
+  readonly contactEmail = CONTACT_EMAIL;
 
   readonly meta: readonly Meta[] = [
-    { label: 'Church family', value: 'First Baptist Rogers' },
+    { label: 'Church family', value: 'Gospel Community Church' },
     { label: 'Organized', value: 'March 6, 1883' },
     { label: 'Affiliation', value: 'SBC · Baptist Faith & Message' },
     { label: 'Campus', value: '626 W Olive St, Rogers, AR 72756' },
@@ -71,7 +73,7 @@ export class AboutComponent {
     {
       year: '1883',
       title: 'A church is born',
-      body: 'The First Baptist Church of Rogers was organized on March 6 with twelve members and the Rev. John Dunnegan as the first pastor.',
+      body: 'A congregation was organized in Rogers on March 6 with twelve members and the Rev. John Dunnegan as the first pastor.',
     },
     {
       year: '1906',
@@ -86,7 +88,7 @@ export class AboutComponent {
     {
       year: '2010',
       title: 'Pleasant Grove home',
-      body: 'First Baptist Rogers moved to its Pleasant Grove Road campus on September 12, making room for a growing church family.',
+      body: 'The church moved to its Pleasant Grove Road campus on September 12, making room for a growing church family.',
     },
     {
       year: '2025',
@@ -96,32 +98,32 @@ export class AboutComponent {
     {
       year: 'Today',
       title: 'Many nations, one mission',
-      body: 'We worship as the Asian American Congregation within this same church — sent with the whole body to make disciples of all nations.',
+      body: 'We worship as Gospel Community Church — sent to make disciples of all nations with a focus on the English-speaking Asian American community.',
     },
   ];
 
   readonly leaders: readonly Leader[] = [
     {
       name: 'Ger',
-      role: 'Pastor, Asian American Congregation',
-      tenure: 'First Baptist Rogers',
-      bio: 'Shepherds our congregation in partnership with the wider church — preaching, pastoral care, and helping people take their next step with Jesus.',
+      role: 'Pastor, Gospel Community Church',
+      tenure: 'Gospel Community Church',
+      bio: 'Shepherds our congregation — preaching, pastoral care, and helping people take their next step with Jesus.',
       image: CHURCH_IMAGES.aboutPastorGer,
       alt: 'Pastor Ger',
     },
     {
       name: 'Robert',
-      role: 'Pastor, Asian American Congregation',
-      tenure: 'First Baptist Rogers',
+      role: 'Pastor, Gospel Community Church',
+      tenure: 'Gospel Community Church',
       bio: 'Walks alongside families and individuals through teaching, prayer, and discipleship in our hospitable church community.',
       image: CHURCH_IMAGES.aboutPastorRobert,
       alt: 'Pastor Robert',
     },
     {
       name: 'KFC',
-      role: 'Pastor, Asian American Congregation',
-      tenure: 'First Baptist Rogers',
-      bio: 'Serves the Asian American Congregation with a heart for welcome — formation, outreach rhythms, and connecting newcomers to the table.',
+      role: 'Pastor, Gospel Community Church',
+      tenure: 'Gospel Community Church',
+      bio: 'Serves with a heart for welcome — formation, outreach rhythms, and connecting newcomers to the table.',
       image: CHURCH_IMAGES.aboutPastorKFC,
       alt: 'Pastor KFC',
     },

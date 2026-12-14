@@ -11,8 +11,8 @@
           decoding="async"
         />
         <p class="footer__tag">
-          Asian American Congregation — worship, discipleship, and community with our wider church
-          family in Northwest Arkansas.
+          Worship, discipleship, and community in Northwest Arkansas — with a heart for the
+          English-speaking Asian American community.
         </p>
       </div>
 
@@ -38,12 +38,16 @@
 
     <div class="footer__legal">
       <p class="footer__copy">
-        &copy; {{ year }} First Baptist Rogers Asian American Congregation. All rights reserved.
+        &copy; {{ year }} {{ siteName }}. All rights reserved.
       </p>
       <ul class="footer__socials">
         @for (s of socials; track s.label) {
           <li>
-            <a [href]="s.href" class="footer__social">{{ s.label }}</a>
+            @if (s.route) {
+              <a [routerLink]="s.route" class="footer__social">{{ s.label }}</a>
+            } @else {
+              <a [href]="s.href" class="footer__social">{{ s.label }}</a>
+            }
           </li>
         }
       </ul>

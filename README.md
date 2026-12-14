@@ -1,4 +1,6 @@
-# AsianAmericanChurch
+# Gospel Community Church — website
+
+Public marketing site for **Gospel Community Church** ([gospelcommchurch.com](https://gospelcommchurch.com)), built with Angular.
 
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.5.
 

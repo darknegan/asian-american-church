@@ -7,11 +7,9 @@
           Rooted in Christ, shaped by our stories.
         </h1>
         <p class="hero__lede">
-          We are the Asian American Congregation of
-          <a href="https://www.fbcrogers.org/" rel="noopener noreferrer" class="hero__inline-link">First Baptist Rogers</a>
-          — a multi-generational family learning to follow Jesus with humility and joy. We honor Asian
-          heritage and American context together, sent with our whole church to make disciples of all
-          nations.
+          We are Gospel Community Church — a multi-generational family learning to follow Jesus with
+          humility and joy. We honor Asian heritage and American context together, sent to make
+          disciples of all nations.
         </p>
         <dl class="hero__meta">
           @for (m of meta; track m.label) {
@@ -30,7 +28,7 @@
             width="920"
             height="1120"
             priority
-            alt="First Baptist Rogers Asian American Congregation gathered during worship"
+            alt="Gospel Community Church gathered during worship"
             class="hero__primary-img"
           />
         </figure>
@@ -44,9 +42,9 @@
           />
         </figure>
         <div class="hero__badge" aria-hidden="true">
-          <span class="hero__badge-top">FIRST BAPTIST</span>
-          <span class="hero__badge-year">ROGERS</span>
-          <span class="hero__badge-tag">Asian American Congregation</span>
+          <span class="hero__badge-top">GOSPEL</span>
+          <span class="hero__badge-year">COMMUNITY</span>
+          <span class="hero__badge-tag">Church</span>
         </div>
       </div>
     </div>
@@ -150,8 +148,8 @@
           <h2 id="timeline-heading" class="timeline__title">A long story of faithfulness.</h2>
         </div>
         <p class="timeline__intro">
-          Our congregation shares in the history of First Baptist Rogers — from a small gathering in
-          1883 to a multi-campus church family pointing every generation to Jesus.
+          Our congregation carries a long story of faithfulness in Rogers — from a small gathering in
+          1883 to a church family pointing every generation to Jesus.
         </p>
       </div>
 
@@ -180,11 +178,8 @@
           <h2 id="leaders-heading" class="leaders__title">Shepherds who know your name.</h2>
         </div>
         <p class="leaders__intro">
-          Pastors Ger, Robert, and KFC shepherd our Asian American Congregation in partnership with
-          the wider First Baptist Rogers staff and elders.
-          <a href="https://www.fbcrogers.org/about" rel="noopener noreferrer" class="leaders__intro-link"
-            >Meet the full team on the church website</a
-          >.
+          Pastors Ger, Robert, and KFC shepherd Gospel Community Church in partnership with our staff
+          and elders.
         </p>
       </div>
 
@@ -220,15 +215,12 @@
         <p class="closing__body">
           Worship with us at the Olive Street campus — 626 W Olive Street, Rogers, AR 72756. Call
           <a href="tel:+14796363451" class="closing__link">(479) 636-3451</a> or email
-          <a href="mailto:info@fbcrogers.org" class="closing__link">info&#64;fbcrogers.org</a>.
-          Service times and directions are on the main church site.
+          <a [href]="'mailto:' + contactEmail" class="closing__link">{{ contactEmail }}</a>.
+          Service times and directions are on our
+          <a routerLink="/about" class="closing__link">About page</a>.
         </p>
         <div class="closing__actions">
-          <a
-            href="https://www.fbcrogers.org/"
-            class="gc-btn gc-btn--dark"
-            rel="noopener noreferrer"
-          >
+          <a routerLink="/about" class="gc-btn gc-btn--dark">
             Plan a visit <span class="gc-arrow" aria-hidden="true">&rarr;</span>
           </a>
           <a routerLink="/events" class="gc-btn gc-btn--ghost">See events</a>

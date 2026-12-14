@@ -62,7 +62,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   };
 
   readonly stats: readonly HeroStat[] = [
-    { value: '1883', label: 'First Baptist Rogers organized' },
+    { value: '1883', label: 'Serving Rogers since' },
     { value: 'SBC', label: 'Southern Baptist · Baptist Faith & Message' },
     { value: 'Matt 28', label: 'Making disciples of all nations' },
     { value: 'Rogers', label: 'Olive Street campus · NWA' },

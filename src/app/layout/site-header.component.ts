@@ -1,26 +1,34 @@
+import { NgOptimizedImage } from '@angular/common';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 
+import { CHURCH_CENTER_GIVING_URL } from '../shared/church-center.urls';
+
 export interface NavItem {
   readonly label: string;
-  readonly path: string;
+  readonly path?: string;
+  readonly href?: string;
   readonly exact?: boolean;
 }
 
 @Component({
   selector: 'app-site-header',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive],
+  imports: [NgOptimizedImage, RouterLink, RouterLinkActive],
   templateUrl: './site-header.component.html',
   styleUrl: './site-header.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SiteHeaderComponent {
+  readonly headerLogoSrc = 'gcc-logo-horizontal.png';
+  readonly headerLogoSrcset =
+    'gcc-logo-horizontal.png 1x, gcc-logo-horizontal@2x.png 2x';
+
   readonly navItems: readonly NavItem[] = [
     { label: 'Home', path: '/', exact: true },
     { label: 'About', path: '/about' },
     { label: 'Events', path: '/events' },
-    { label: 'Give', path: '/give' },
+    { label: 'Give', href: CHURCH_CENTER_GIVING_URL },
   ];
 
   readonly mobileOpen = signal(false);

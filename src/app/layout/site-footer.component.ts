@@ -1,5 +1,11 @@
+import { NgOptimizedImage } from '@angular/common';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
+
+import {
+  CHURCH_CENTER_GIVING_URL,
+  CHURCH_CENTER_LOGIN_URL,
+} from '../shared/church-center.urls';
 
 export interface FooterColumn {
   readonly title: string;
@@ -15,12 +21,13 @@ export interface FooterLink {
 @Component({
   selector: 'app-site-footer',
   standalone: true,
-  imports: [RouterLink],
+  imports: [NgOptimizedImage, RouterLink],
   templateUrl: './site-footer.component.html',
   styleUrl: './site-footer.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SiteFooterComponent {
+  readonly footerLogoSrc = 'gcc-logo-stacked.png';
   readonly year = new Date().getFullYear();
 
   readonly columns: readonly FooterColumn[] = [
@@ -50,7 +57,8 @@ export class SiteFooterComponent {
       links: [
         { label: 'Call (479) 636-3451', href: 'tel:+14796363451' },
         { label: 'info@fbcrogers.org', href: 'mailto:info@fbcrogers.org' },
-        { label: 'Giving', href: 'https://www.fbcrogers.org/' },
+        { label: 'Giving', href: CHURCH_CENTER_GIVING_URL },
+        { label: 'Member Login', href: CHURCH_CENTER_LOGIN_URL },
         { label: 'Contact', href: 'mailto:info@fbcrogers.org' },
       ],
     },

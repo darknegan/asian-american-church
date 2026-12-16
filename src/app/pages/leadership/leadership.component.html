@@ -1,0 +1,58 @@
+<article class="leadership">
+  <section class="gcc-page-hero" aria-labelledby="leadership-heading">
+    <div class="gcc-container">
+      <h1 id="leadership-heading" class="gcc-page-hero__title">leadership</h1>
+    </div>
+  </section>
+
+  <section class="intro" aria-labelledby="leadership-intro-heading">
+    <div class="gcc-container intro__inner">
+      <h2 id="leadership-intro-heading" class="visually-hidden">Introduction</h2>
+      <p class="intro__text">
+        [About Gospel Community Church — intro copy pending]
+      </p>
+    </div>
+  </section>
+
+  <section class="leaders" aria-labelledby="leaders-heading">
+    <div class="gcc-container">
+      <h2 id="leaders-heading" class="gcc-section-title leaders__title">our leaders</h2>
+
+      <ul class="leaders__list" role="list">
+        @for (leader of leaders; track $index) {
+          <li
+            class="leader-row"
+            [class.leader-row--image-first]="leader.imageFirst"
+          >
+            <div class="leader-row__copy">
+              <h3 class="leader-row__name">{{ leader.name }}</h3>
+              <p class="leader-row__role">{{ leader.role }}</p>
+              <p class="leader-row__bio">{{ leader.bio }}</p>
+            </div>
+            <div
+              class="leader-row__portrait"
+              role="img"
+              aria-label="Photo pending"
+            >
+              <svg class="leader-row__silhouette" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M12 12a4.5 4.5 0 100-9 4.5 4.5 0 000 9zm-7 9.5a7 7 0 0114 0"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.25"
+                  stroke-linecap="round"
+                />
+              </svg>
+              <span class="leader-row__photo-label">Photo pending</span>
+            </div>
+          </li>
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="gcc-sunday-cta" aria-labelledby="leadership-cta-heading">
+    <h2 id="leadership-cta-heading" class="gcc-sunday-cta__title">see you next sunday!</h2>
+    <a routerLink="/about" class="gcc-btn gcc-btn--white">PLAN A VISIT</a>
+  </section>
+</article>

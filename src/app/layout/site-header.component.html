@@ -1,5 +1,5 @@
-<header class="header" [class.is-open]="mobileOpen()" role="banner">
-  <div class="header__inner gc-container">
+<header class="header" [class.header--open]="mobileOpen()" role="banner">
+  <div class="header__inner gcc-container">
     <a
       class="header__brand"
       routerLink="/"
@@ -22,69 +22,63 @@
       <ul class="header__list">
         @for (item of navItems; track item.label) {
           <li class="header__item">
-            @if (item.href) {
-              <a class="header__link" [href]="item.href">
-                <span class="header__label">{{ item.label }}</span>
-                <span class="header__dot" aria-hidden="true"></span>
-              </a>
-            } @else {
-              <a
-                class="header__link"
-                [routerLink]="item.path"
-                routerLinkActive="header__link--active"
-                [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
-              >
-                <span class="header__label">{{ item.label }}</span>
-                <span class="header__dot" aria-hidden="true"></span>
-              </a>
-            }
+            <a
+              class="header__link"
+              [routerLink]="item.path"
+              routerLinkActive="header__link--active"
+              [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
+            >
+              {{ item.label }}
+            </a>
           </li>
         }
+        <li class="header__item">
+          <a class="header__link header__link--login" [href]="memberLoginUrl">MEMBER LOGIN</a>
+        </li>
+        <li class="header__item header__item--give">
+          <a class="gcc-btn gcc-btn--navy header__give" [href]="givingUrl">GIVE</a>
+        </li>
       </ul>
     </nav>
 
-    <div class="header__cta">
-      <a [href]="contactMailto" class="gc-btn gc-btn--dark header__cta-btn">
-        Contact us
-        <span class="gc-arrow" aria-hidden="true">&rarr;</span>
-      </a>
-    </div>
+    <a class="gcc-btn gcc-btn--navy header__give-mobile" [href]="givingUrl">GIVE</a>
 
     <button
       type="button"
       class="header__menu-btn"
       [attr.aria-expanded]="mobileOpen()"
-      aria-controls="mobile-links"
+      aria-controls="mobile-menu"
       aria-label="Toggle navigation"
       (click)="toggleMobile()"
     >
-      <span></span>
-      <span></span>
-      <span></span>
+      <span class="header__menu-bar"></span>
+      <span class="header__menu-bar"></span>
+      <span class="header__menu-bar"></span>
     </button>
   </div>
 
-  <div id="mobile-links" class="header__mobile" [class.is-open]="mobileOpen()">
+  <div
+    id="mobile-menu"
+    class="header__mobile"
+    [class.header__mobile--open]="mobileOpen()"
+    [attr.hidden]="mobileOpen() ? null : ''"
+  >
+  <div class="header__mobile-inner gcc-container">
     @for (item of navItems; track item.label) {
-      @if (item.href) {
-        <a class="header__mobile-link" [href]="item.href" (click)="closeMobile()">
-          {{ item.label }}
-        </a>
-      } @else {
-        <a
-          class="header__mobile-link"
-          [routerLink]="item.path"
-          routerLinkActive="header__mobile-link--active"
-          [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
-          (click)="closeMobile()"
-        >
-          {{ item.label }}
-        </a>
-      }
+      <a
+        class="header__mobile-link"
+        [routerLink]="item.path"
+        routerLinkActive="header__mobile-link--active"
+        [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
+        (click)="closeMobile()"
+      >
+        {{ item.label }}
+      </a>
     }
-    <a [href]="contactMailto" class="gc-btn gc-btn--dark header__mobile-cta" (click)="closeMobile()">
-      Contact us
-      <span class="gc-arrow" aria-hidden="true">&rarr;</span>
+    <a class="header__mobile-link" [href]="memberLoginUrl" (click)="closeMobile()">MEMBER LOGIN</a>
+    <a class="gcc-btn gcc-btn--navy header__mobile-give" [href]="givingUrl" (click)="closeMobile()">
+      GIVE
     </a>
+  </div>
   </div>
 </header>

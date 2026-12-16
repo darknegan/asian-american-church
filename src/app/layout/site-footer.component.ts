@@ -2,12 +2,12 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { CHURCH_CENTER_GIVING_URL, CHURCH_CENTER_LOGIN_URL } from '../shared/church-center.urls';
-import { CONTACT_EMAIL, CONTACT_MAILTO, SITE_NAME } from '../shared/site.constants';
+import { CONTACT_EMAIL, SITE_NAME } from '../shared/site.constants';
 
-export interface FooterLink {
+export interface FooterNavLink {
   readonly label: string;
-  readonly href?: string;
   readonly route?: string;
+  readonly href?: string;
 }
 
 @Component({
@@ -19,15 +19,19 @@ export interface FooterLink {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SiteFooterComponent {
-  readonly footerLogoSrc = 'gcc-logo-stacked.png';
+  readonly footerLogoSrc = 'gcc-logo-horizontal-white.png';
   readonly siteName = SITE_NAME;
   readonly year = new Date().getFullYear();
+  readonly contactEmail = CONTACT_EMAIL;
+  readonly givingUrl = CHURCH_CENTER_GIVING_URL;
+  readonly memberLoginUrl = CHURCH_CENTER_LOGIN_URL;
 
-  readonly links: readonly FooterLink[] = [
-    { label: 'About', route: '/about' },
-    { label: 'Events', route: '/events' },
-    { label: 'Giving', href: CHURCH_CENTER_GIVING_URL },
-    { label: 'Member Login', href: CHURCH_CENTER_LOGIN_URL },
-    { label: CONTACT_EMAIL, href: CONTACT_MAILTO },
+  readonly navLinks: readonly FooterNavLink[] = [
+    { label: 'HOME', route: '/' },
+    { label: 'ABOUT', route: '/about' },
+    { label: 'LEADERSHIP', route: '/leadership' },
+    { label: 'EVENTS', route: '/events' },
+    { label: 'MEMBER LOGIN', href: CHURCH_CENTER_LOGIN_URL },
+    { label: 'GIVE', href: CHURCH_CENTER_GIVING_URL },
   ];
 }

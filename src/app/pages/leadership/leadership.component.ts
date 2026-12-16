@@ -25,15 +25,6 @@ interface LeaderSlot {
 export class LeadershipComponent {
   readonly leaders: readonly LeaderSlot[] = [
     {
-      name: 'Ger',
-      role: 'Pastor, Gospel Community Church',
-      bio: 'Shepherds our congregation — preaching, pastoral care, and helping people take their next step with Jesus.',
-      image: CHURCH_IMAGES.aboutPastorGer,
-      alt: 'Pastor Ger',
-      objectPosition: '50% 22%',
-      imageFirst: false,
-    },
-    {
       name: 'Robert',
       role: 'Pastor, Gospel Community Church',
       bio: 'Walks alongside families and individuals through teaching, prayer, and discipleship in our hospitable church community.',

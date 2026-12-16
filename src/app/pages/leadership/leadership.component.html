@@ -19,7 +19,7 @@
       <h2 id="leaders-heading" class="gcc-section-title leaders__title">our leaders</h2>
 
       <ul class="leaders__list" role="list">
-        @for (leader of leaders; track $index) {
+        @for (leader of leaders; track leader.name) {
           <li
             class="leader-row"
             [class.leader-row--image-first]="leader.imageFirst"
@@ -29,21 +29,15 @@
               <p class="leader-row__role">{{ leader.role }}</p>
               <p class="leader-row__bio">{{ leader.bio }}</p>
             </div>
-            <div
-              class="leader-row__portrait"
-              role="img"
-              aria-label="Photo pending"
-            >
-              <svg class="leader-row__silhouette" viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  d="M12 12a4.5 4.5 0 100-9 4.5 4.5 0 000 9zm-7 9.5a7 7 0 0114 0"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.25"
-                  stroke-linecap="round"
-                />
-              </svg>
-              <span class="leader-row__photo-label">Photo pending</span>
+            <div class="leader-row__portrait">
+              <img
+                class="leader-row__photo"
+                [ngSrc]="leader.image"
+                width="640"
+                height="640"
+                [alt]="leader.alt"
+                [style.object-position]="leader.objectPosition"
+              />
             </div>
           </li>
         }

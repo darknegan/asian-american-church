@@ -1,198 +1,33 @@
 <article class="about">
-  <section class="hero" aria-labelledby="about-heading">
-    <div class="gc-container hero__grid">
-      <div class="hero__copy">
-        <p class="gc-eyebrow">Our story</p>
-        <h1 id="about-heading" class="hero__title">
-          Rooted in Christ, shaped by our stories.
-        </h1>
-        <p class="hero__lede">
-          We are Gospel Community Church — a multi-generational family learning to follow Jesus with
-          humility and joy. We honor Asian heritage and American context together, sent to make
-          disciples of all nations.
-        </p>
-      </div>
-
-      <div class="hero__media">
-        <figure class="hero__primary">
-          <img
-            [ngSrc]="images.aboutGathering"
-            width="920"
-            height="1120"
-            priority
-            alt="Gospel Community Church gathered during worship"
-            class="hero__primary-img"
-          />
-        </figure>
-        <figure class="hero__secondary">
-          <img
-            [ngSrc]="images.aboutLeadership"
-            width="520"
-            height="600"
-            alt="Pastors in conversation before a service"
-            class="hero__secondary-img"
-          />
-        </figure>
-        <div class="hero__badge" aria-hidden="true">
-          <span class="hero__badge-top">GOSPEL</span>
-          <span class="hero__badge-year">COMMUNITY</span>
-          <span class="hero__badge-tag">Church</span>
-        </div>
-      </div>
+  <section class="gcc-page-hero" aria-labelledby="about-heading">
+    <div class="gcc-container">
+      <h1 id="about-heading" class="gcc-page-hero__title">about</h1>
     </div>
   </section>
 
-  <section class="mission" aria-labelledby="mission-heading">
-    <div class="mission__orb mission__orb--teal" aria-hidden="true"></div>
-    <div class="mission__orb mission__orb--terracotta" aria-hidden="true"></div>
-
-    <div class="gc-container mission__inner">
-      <p class="gc-eyebrow mission__eyebrow">Mission</p>
-      <h2 id="mission-heading" class="mission__title">
-        One mission: making disciples of all the nations. We exist to glorify God by raising up
-        worshippers in spirit and truth, neighbors who love sacrificially, and witnesses who carry
-        the gospel across the street and around the world.
-      </h2>
-      <div class="mission__pillars">
-        @for (p of pillars; track p.title) {
-          <div class="mission__pillar">
-            <span class="mission__pillar-mark" aria-hidden="true"></span>
-            <h3 class="mission__pillar-title">{{ p.title }}</h3>
-            <p class="mission__pillar-body">{{ p.body }}</p>
-          </div>
-        }
-      </div>
+  <section class="intro" aria-labelledby="intro-heading">
+    <div class="gcc-container intro__inner">
+      <h2 id="intro-heading" class="visually-hidden">About Gospel Community Church</h2>
+      <p class="intro__text">
+        [About Gospel Community Church — intro copy pending]
+      </p>
     </div>
   </section>
 
-  <section class="beliefs-section" aria-labelledby="beliefs-heading">
-    <div class="gc-container">
-      <div class="beliefs-section__head">
-        <div>
-          <p class="gc-eyebrow">What we believe</p>
-          <h2 id="beliefs-heading" class="beliefs-section__title">Our faith in brief.</h2>
-        </div>
-        <p class="beliefs-section__intro">
-          These statements summarize core Christian doctrines and our practice — anchored in Scripture.
-          Expand each belief to read supporting
-          passages, and hover any reference to see the verse in the English Standard Version.
-        </p>
-      </div>
+  <app-about-faith-brief />
 
-      <ul class="accordion" role="list">
-        @for (b of beliefs; track b.num) {
-          <li class="accordion__item" [class.accordion__item--open]="isBeliefOpen(b.num)">
-            <h3 class="accordion__heading">
-              <button
-                type="button"
-                class="accordion__trigger"
-                [attr.aria-expanded]="isBeliefOpen(b.num)"
-                [attr.aria-controls]="'belief-panel-' + b.num"
-                [id]="'belief-trigger-' + b.num"
-                (click)="toggleBelief(b.num)"
-              >
-                <span class="accordion__num">{{ b.num }}</span>
-                <span class="accordion__title">{{ b.title }}</span>
-                <span class="accordion__icon" aria-hidden="true"></span>
-              </button>
-            </h3>
-            <div
-              class="accordion__panel"
-              role="region"
-              [id]="'belief-panel-' + b.num"
-              [attr.aria-labelledby]="'belief-trigger-' + b.num"
-              [attr.hidden]="isBeliefOpen(b.num) ? null : ''"
-            >
-              <div class="accordion__panel-inner">
-                <p class="accordion__body">{{ b.body }}</p>
-                @if (b.references.length) {
-                  <div class="scriptures">
-                    <p class="scriptures__label">Scriptures for reference</p>
-                    <ul class="scriptures__list">
-                      @for (r of b.references; track r.ref) {
-                        <li class="scriptures__item">
-                          <span class="scripture" tabindex="0">
-                            <span class="scripture__ref">{{ r.ref }}</span>
-                            <span class="scripture__tooltip" role="tooltip">
-                              <span class="scripture__tooltip-ref">{{ r.ref }}</span>
-                              <span class="scripture__tooltip-text">{{ r.text }}</span>
-                              <span class="scripture__tooltip-src">ESV</span>
-                            </span>
-                          </span>
-                        </li>
-                      }
-                    </ul>
-                  </div>
-                }
-              </div>
-            </div>
-          </li>
-        }
-      </ul>
-    </div>
+  <section class="gcc-sunday-cta" aria-labelledby="about-cta-heading">
+    <h2 id="about-cta-heading" class="gcc-sunday-cta__title">see you next sunday!</h2>
+    <a routerLink="/events" class="gcc-btn gcc-btn--white">PLAN A VISIT</a>
   </section>
 
-  <section class="leaders" aria-labelledby="leaders-heading">
-    <div class="gc-container">
-      <div class="leaders__head">
-        <div>
-          <p class="gc-eyebrow">Pastors &amp; elders</p>
-          <h2 id="leaders-heading" class="leaders__title">Shepherds who know your name.</h2>
-        </div>
-        <p class="leaders__intro">
-          Pastors Ger, Robert, and KFC shepherd Gospel Community Church in partnership with our staff
-          and elders.
-        </p>
-      </div>
-
-      <div class="leaders__grid">
-        @for (p of leaders; track p.name) {
-          <article class="leader">
-            <figure class="leader__figure">
-              <img
-                [ngSrc]="p.image"
-                width="640"
-                height="640"
-                [alt]="p.alt"
-                class="leader__img"
-              />
-            </figure>
-            <div class="leader__meta">
-              <h3 class="leader__name">{{ p.name }}</h3>
-              <p class="leader__role">{{ p.role }}</p>
-            </div>
-            <p class="leader__bio">{{ p.bio }}</p>
-            <p class="leader__tenure">{{ p.tenure }}</p>
-          </article>
-        }
-      </div>
-    </div>
-  </section>
-
-  <section class="closing" aria-labelledby="closing-heading">
-    <div class="gc-container closing__inner">
-      <div class="closing__copy">
-        <p class="gc-eyebrow">Come see us</p>
-        <h2 id="closing-heading" class="closing__title">We&rsquo;ll keep a seat warm for you.</h2>
-        <p class="closing__body">
-          Have questions about visiting? Email us at
-          <a [href]="'mailto:' + contactEmail" class="closing__link">{{ contactEmail }}</a>.
-        </p>
-        <div class="closing__actions">
-          <a routerLink="/events" class="gc-btn gc-btn--dark">
-            See events <span class="gc-arrow" aria-hidden="true">&rarr;</span>
-          </a>
-        </div>
-      </div>
-      <figure class="closing__figure">
-        <img
-          [ngSrc]="images.comeSee"
-          width="820"
-          height="640"
-          alt="Welcoming families at the doorway of the church"
-          class="closing__img"
-        />
-      </figure>
+  <section class="contact" aria-labelledby="contact-heading">
+    <div class="gcc-container contact__inner">
+      <h2 id="contact-heading" class="gcc-section-title">contact</h2>
+      <p class="contact__body">
+        Questions about visiting? Email us at
+        <a class="contact__link" [href]="'mailto:' + contactEmail">{{ contactEmail }}</a>.
+      </p>
     </div>
   </section>
 </article>

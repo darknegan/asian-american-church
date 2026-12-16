@@ -1,7 +1,7 @@
-/* Global styles — design tokens mirror the Figma Tokens collection. */
+/* GCC restyle + legacy design tokens for the preserved “Our faith in brief” section */
 
 :root {
-  /* Brand palette */
+  /* Legacy tokens (master / faith section) */
   --gc-ink-900: #0f1822;
   --gc-ink-700: #1c2430;
   --gc-ink-500: #3a4556;
@@ -18,8 +18,6 @@
   --gc-teal-200: #cfe3ee;
   --gc-gold-500: #d4a352;
   --gc-gold-200: #f0dbad;
-
-  /* Semantic */
   --gc-surface: var(--gc-paper-50);
   --gc-surface-raised: #ffffff;
   --gc-surface-muted: var(--gc-paper-100);
@@ -33,40 +31,30 @@
   --gc-border-strong: rgb(15 24 34 / 0.22);
   --gc-accent: var(--gc-teal-700);
   --gc-accent-soft: var(--gc-teal-200);
-
-  /* Spacing scale (4px base) */
-  --gc-s-1: 4px;
-  --gc-s-2: 8px;
-  --gc-s-3: 12px;
-  --gc-s-4: 16px;
-  --gc-s-5: 20px;
-  --gc-s-6: 24px;
-  --gc-s-8: 32px;
-  --gc-s-10: 40px;
-  --gc-s-12: 48px;
-  --gc-s-16: 64px;
-  --gc-s-20: 80px;
-  --gc-s-24: 96px;
-
-  /* Radii */
   --gc-r-sm: 8px;
   --gc-r-md: 14px;
   --gc-r-lg: 20px;
   --gc-r-xl: 28px;
   --gc-r-pill: 999px;
-
-  /* Shadows */
-  --gc-shadow-sm: 0 6px 18px rgb(15 24 34 / 0.06);
-  --gc-shadow-md: 0 18px 40px rgb(15 24 34 / 0.1);
   --gc-shadow-lg: 0 28px 64px rgb(15 24 34 / 0.18);
-
-  /* Type */
   --gc-font-display: 'Playfair Display', 'DM Sans', system-ui, -apple-system, 'Segoe UI', serif;
   --gc-font-body: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-
-  /* Layout */
   --gc-page-max: 1280px;
   --gc-page-gutter: clamp(1.25rem, 4vw, 6rem);
+
+  /* GCC restyle tokens */
+  --gcc-navy: #073b73;
+  --gcc-gray: #555555;
+  --gcc-ink: #21323a;
+  --gcc-footer: #0d0e0e;
+  --gcc-white: #ffffff;
+  --gcc-band: #f8fafc;
+  --gcc-font-heading: 'Archivo', system-ui, sans-serif;
+  --gcc-font-body: 'Archivo', system-ui, sans-serif;
+  --gcc-font-nav: 'Inter', system-ui, sans-serif;
+  --gcc-page-max: 1145px;
+  --gcc-page-gutter: 16px;
+  --gcc-btn-height: 52px;
 }
 
 *,
@@ -80,13 +68,11 @@ body {
   height: 100%;
 }
 
+/* Do not set font on body/html — Taiga UI’s tui-root supplies Manrope 14px/20px for the app shell and faith section. */
 body {
   margin: 0;
-  font-family: var(--gc-font-body);
-  font-size: 16px;
-  line-height: 1.6;
-  background: var(--gc-surface);
-  color: var(--gc-text-primary);
+  background: var(--gcc-white);
+  color: var(--gcc-ink);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -96,24 +82,26 @@ img {
   max-width: 100%;
 }
 
-h1,
-h2,
-h3,
-h4,
-h5 {
-  font-family: var(--gc-font-display);
-  font-weight: 600;
-  color: var(--gc-text-primary);
-  letter-spacing: -0.015em;
-  margin: 0;
-}
-
 p {
   margin: 0;
 }
 
 a {
   color: inherit;
+}
+
+.gc-container {
+  width: 100%;
+  max-width: var(--gc-page-max);
+  margin-inline: auto;
+  padding-inline: var(--gc-page-gutter);
+}
+
+.gcc-container {
+  width: 100%;
+  max-width: var(--gcc-page-max);
+  margin-inline: auto;
+  padding-inline: var(--gcc-page-gutter);
 }
 
 .gc-eyebrow {
@@ -126,75 +114,184 @@ a {
   margin: 0;
 }
 
-.gc-container {
-  width: 100%;
-  max-width: var(--gc-page-max);
-  margin-inline: auto;
-  padding-inline: var(--gc-page-gutter);
+.gcc-section-title {
+  display: inline-block;
+  position: relative;
+  font-family: var(--gcc-font-heading);
+  font-size: clamp(1.9375rem, 4vw, 3rem);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -1px;
+  text-transform: lowercase;
+  color: var(--gcc-navy);
+  margin: 0;
+  /* Reserve layout space so the decorative underline never overlaps the next line of content */
+  padding-bottom: 0.65em;
+
+  &::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 0.05em;
+    width: 100%;
+    height: 0.5em;
+    max-height: 16px;
+    background-color: var(--gcc-navy);
+    mask-image: url('/gcc-draw-underline.svg');
+    mask-repeat: no-repeat;
+    mask-position: bottom center;
+    mask-size: 100% auto;
+    -webkit-mask-image: url('/gcc-draw-underline.svg');
+    -webkit-mask-repeat: no-repeat;
+    -webkit-mask-position: bottom center;
+    -webkit-mask-size: 100% auto;
+    pointer-events: none;
+  }
 }
 
-.gc-btn {
+.gcc-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.95rem 1.5rem;
-  border-radius: var(--gc-r-pill);
-  font-family: var(--gc-font-body);
+  justify-content: center;
+  min-height: var(--gcc-btn-height);
+  padding: 16px 40px;
+  border-radius: 0;
+  border: 2px solid transparent;
+  font-family: var(--gcc-font-heading);
+  font-size: 14px;
   font-weight: 600;
-  font-size: 0.9375rem;
-  letter-spacing: 0.01em;
+  line-height: 20px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
   text-decoration: none;
   cursor: pointer;
-  border: 1px solid transparent;
-  transition: transform 180ms ease, background 180ms ease, color 180ms ease,
-    border-color 180ms ease, box-shadow 180ms ease;
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
 
-  &:hover {
-    transform: translateY(-1px);
+  &:focus-visible {
+    outline: 2px solid var(--gcc-navy);
+    outline-offset: 3px;
   }
 }
 
-.gc-btn--primary {
-  background: var(--gc-accent);
-  color: var(--gc-text-on-dark);
+.gcc-btn--navy {
+  background: var(--gcc-navy);
+  color: var(--gcc-white);
+  border-color: var(--gcc-navy);
 
   &:hover {
-    background: color-mix(in srgb, var(--gc-accent) 88%, black);
+    background: color-mix(in srgb, var(--gcc-navy) 88%, black);
   }
 }
 
-.gc-btn--dark {
-  background: var(--gc-surface-inverse);
-  color: var(--gc-text-on-dark);
+.gcc-btn--white {
+  background: var(--gcc-white);
+  color: var(--gcc-navy);
+  border-color: var(--gcc-white);
 
   &:hover {
-    background: color-mix(in srgb, var(--gc-surface-inverse) 80%, white);
+    background: color-mix(in srgb, var(--gcc-white) 92%, var(--gcc-navy));
   }
 }
 
-.gc-btn--ghost {
+.gcc-btn--outline-light {
   background: transparent;
-  color: var(--gc-text-primary);
-  border-color: var(--gc-border-strong);
+  color: var(--gcc-white);
+  border-color: var(--gcc-white);
 
   &:hover {
-    background: var(--gc-surface-muted);
+    background: rgb(255 255 255 / 0.12);
   }
 }
 
-.gc-btn--ghost-on-dark {
+.gcc-btn--outline-events {
   background: transparent;
-  color: var(--gc-text-on-dark);
-  border-color: rgb(255 255 255 / 0.36);
+  color: var(--gcc-navy);
+  border-color: var(--gcc-navy);
 
   &:hover {
-    background: rgb(255 255 255 / 0.08);
+    background: rgb(7 59 115 / 0.06);
   }
 }
 
-.gc-arrow {
-  font-weight: 600;
-  display: inline-block;
+.gcc-photo-placeholder {
+  position: relative;
+  background: #d9dde3;
+  overflow: hidden;
+
+  &::after {
+    content: attr(data-label);
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    padding: 4px 10px;
+    background: rgb(255 255 255 / 0.85);
+    font-family: var(--gcc-font-nav);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gcc-gray);
+  }
+}
+
+.gcc-page-hero {
+  position: relative;
+  min-height: clamp(260px, 32vw, 460px);
+  display: flex;
+  align-items: flex-end;
+  padding-block: clamp(2.5rem, 6vw, 4rem);
+  background: linear-gradient(135deg, #1a1d22 0%, #0d0e0e 55%, #073b73 100%);
+}
+
+.gcc-page-hero__title {
+  font-family: var(--gcc-font-heading);
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -1px;
+  text-transform: lowercase;
+  color: var(--gcc-white);
+  margin: 0;
+}
+
+.gcc-giving-band {
+  background: var(--gcc-navy);
+  color: var(--gcc-white);
+  padding-block: clamp(3rem, 6vw, 4.5rem);
+  text-align: center;
+}
+
+.gcc-giving-band__title {
+  font-family: var(--gcc-font-heading);
+  font-size: clamp(1.75rem, 4vw, 2.75rem);
+  font-weight: 400;
+  letter-spacing: -1px;
+  text-transform: lowercase;
+  color: var(--gcc-white);
+  margin: 0 0 1.5rem;
+}
+
+.gcc-sunday-cta {
+  position: relative;
+  min-height: clamp(220px, 28vw, 320px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  padding: 2rem 1rem;
+  background: linear-gradient(135deg, #1a1d22 0%, #0d0e0e 60%, #073b73 100%);
+  text-align: center;
+}
+
+.gcc-sunday-cta__title {
+  font-family: var(--gcc-font-heading);
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  font-weight: 400;
+  letter-spacing: -1px;
+  text-transform: lowercase;
+  color: var(--gcc-white);
+  margin: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {

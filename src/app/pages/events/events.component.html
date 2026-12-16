@@ -1,27 +1,27 @@
 <article class="events">
-  <section class="hero" aria-labelledby="events-heading">
-    <div class="gc-container hero__grid">
-      <div class="hero__copy">
-        <p class="gc-eyebrow">What&rsquo;s happening</p>
-        <h1 id="events-heading" class="hero__title">Events &amp; gatherings</h1>
-        <p class="hero__lede">
-          Seasonal celebrations, formation classes, and city-facing outreaches — spaces to
-          belong, learn, and serve together.
-        </p>
+  <section class="gcc-page-hero" aria-labelledby="events-heading">
+    <div class="gcc-container hero__inner">
+      <h1 id="events-heading" class="gcc-page-hero__title">events</h1>
+      <p class="hero__lede">
+        Seasonal celebrations, formation classes, and city-facing outreaches — spaces to belong,
+        learn, and serve together.
+      </p>
+    </div>
+  </section>
+
+  <section class="hero-tools" aria-label="Month picker">
+    <div class="gcc-container hero-tools__inner">
+      <button type="button" class="hero-tools__nav" aria-label="Previous month">&larr;</button>
+      <div class="hero-tools__label">
+        <p class="hero-tools__month">March 2026</p>
+        <p class="hero-tools__count">24 events this month</p>
       </div>
-      <aside class="hero__month" aria-label="Month picker">
-        <button type="button" class="hero__nav" aria-label="Previous month">&larr;</button>
-        <div class="hero__month-label">
-          <p class="hero__month-name">March 2026</p>
-          <p class="hero__month-count">24 events this month</p>
-        </div>
-        <button type="button" class="hero__nav" aria-label="Next month">&rarr;</button>
-      </aside>
+      <button type="button" class="hero-tools__nav" aria-label="Next month">&rarr;</button>
     </div>
   </section>
 
   <section class="featured" aria-labelledby="featured-heading">
-    <div class="gc-container featured__inner">
+    <div class="gcc-container featured__inner">
       <figure class="featured__media">
         <img
           [ngSrc]="featured.imageSrc"
@@ -31,8 +31,7 @@
           [alt]="featured.alt"
           class="featured__img"
         />
-        <figcaption class="featured__featured-tag">
-          <span class="featured__dot" aria-hidden="true"></span>
+        <figcaption class="featured__tag">
           Featured · {{ featured.category }}
         </figcaption>
       </figure>
@@ -55,17 +54,15 @@
         </dl>
         <p class="featured__text">{{ featured.description }}</p>
         <div class="featured__actions">
-          <a routerLink="/events" class="gc-btn gc-btn--dark">
-            RSVP &amp; details <span class="gc-arrow" aria-hidden="true">&rarr;</span>
-          </a>
-          <a routerLink="/events" class="gc-btn gc-btn--ghost">Add to calendar</a>
+          <a routerLink="/events" class="gcc-btn gcc-btn--navy">RSVP &amp; DETAILS</a>
+          <a routerLink="/events" class="gcc-btn gcc-btn--outline-events">ADD TO CALENDAR</a>
         </div>
       </div>
     </div>
   </section>
 
   <section class="filter" aria-label="Event filters">
-    <div class="gc-container filter__inner">
+    <div class="gcc-container filter__inner">
       <ul class="filter__list" role="tablist">
         @for (f of filters(); track f.id) {
           <li>
@@ -91,7 +88,7 @@
   </section>
 
   <section class="timeline" aria-label="Event timeline">
-    <div class="gc-container">
+    <div class="gcc-container">
       @for (group of visibleGroups(); track group.label) {
         <div class="group">
           <header class="group__head">
@@ -127,9 +124,7 @@
                   <p class="event-card__desc">{{ event.description }}</p>
                 </div>
 
-                <a routerLink="/events" class="event-card__btn">
-                  Details <span class="gc-arrow" aria-hidden="true">&rarr;</span>
-                </a>
+                <a routerLink="/events" class="event-card__btn gcc-btn gcc-btn--navy">DETAILS</a>
               </li>
             }
           </ul>
@@ -143,25 +138,20 @@
       }
 
       <div class="timeline__more">
-        <a routerLink="/events" class="gc-btn gc-btn--ghost">
-          View April events <span class="gc-arrow" aria-hidden="true">&rarr;</span>
-        </a>
+        <a routerLink="/events" class="gcc-btn gcc-btn--outline-events">VIEW APRIL EVENTS</a>
       </div>
     </div>
   </section>
 
   <section class="submit" aria-labelledby="submit-heading">
-    <div class="gc-container submit__inner">
+    <div class="gcc-container submit__inner">
       <div>
-        <p class="gc-eyebrow">Get involved</p>
-        <h2 id="submit-heading" class="submit__title">Have an idea for a community event?</h2>
+        <h2 id="submit-heading" class="gcc-section-title">have an idea?</h2>
         <p class="submit__body">
           Tell us about it — from block parties to workshops, we love helping our members lead.
         </p>
       </div>
-      <a routerLink="/about" class="gc-btn gc-btn--dark submit__cta">
-        Propose an event <span class="gc-arrow" aria-hidden="true">&rarr;</span>
-      </a>
+      <a routerLink="/about" class="gcc-btn gcc-btn--navy submit__cta">PROPOSE AN EVENT</a>
     </div>
   </section>
 </article>

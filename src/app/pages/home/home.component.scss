@@ -95,6 +95,34 @@
   transform: translateY(50%);
 }
 
+// Below 390px, side-by-side buttons need tighter sizing; wrapping doubles action
+// height and translateY(50%) pushes the second row outside the dark panel.
+@media (max-width: 389px) {
+  .hero__media {
+    min-height: clamp(360px, 112vw, 400px);
+  }
+
+  .hero__content {
+    inset: auto 0 clamp(1.5rem, 5vw, 2.25rem);
+  }
+
+  .hero__actions {
+    flex-wrap: nowrap;
+    width: 100%;
+    transform: none;
+  }
+
+  .hero__actions .gcc-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 44px;
+    padding: 12px 10px;
+    font-size: 11px;
+    line-height: 1.15;
+    letter-spacing: 0.04em;
+  }
+}
+
 .split {
   padding-block: clamp(3.5rem, 7vw, 6rem);
 }

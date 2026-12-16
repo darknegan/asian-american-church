@@ -91,18 +91,6 @@
   min-height: 44px;
 }
 
-.header__give-mobile {
-  display: inline-flex;
-  margin-left: auto;
-  padding-inline: 20px;
-  min-height: 40px;
-  font-size: 12px;
-
-  @media (min-width: 1024px) {
-    display: none;
-  }
-}
-
 .header__menu-btn {
   display: flex;
   flex-direction: column;
@@ -111,6 +99,7 @@
   width: 44px;
   height: 44px;
   padding: 0;
+  margin-left: auto;
   border: 0;
   background: transparent;
   cursor: pointer;

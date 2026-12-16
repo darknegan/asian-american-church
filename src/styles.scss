@@ -125,22 +125,25 @@ a {
   text-transform: lowercase;
   color: var(--gcc-navy);
   margin: 0;
+  /* Reserve layout space so the decorative underline never overlaps the next line of content */
+  padding-bottom: 0.65em;
 
   &::after {
     content: '';
     position: absolute;
-    top: 90%;
     left: 0;
+    bottom: 0.05em;
     width: 100%;
-    height: 1.5em;
+    height: 0.5em;
+    max-height: 16px;
     background-color: var(--gcc-navy);
     mask-image: url('/gcc-draw-underline.svg');
     mask-repeat: no-repeat;
-    mask-position: bottom;
+    mask-position: bottom center;
     mask-size: 100% auto;
     -webkit-mask-image: url('/gcc-draw-underline.svg');
     -webkit-mask-repeat: no-repeat;
-    -webkit-mask-position: bottom;
+    -webkit-mask-position: bottom center;
     -webkit-mask-size: 100% auto;
     pointer-events: none;
   }

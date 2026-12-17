@@ -1,0 +1,209 @@
+{
+  "data": [
+    {
+      "type": "EventInstance",
+      "id": "1001",
+      "attributes": {
+        "starts_at": "2026-12-18T02:00:00Z",
+        "ends_at": "2026-12-18T03:30:00Z",
+        "description": "Week three of walking through the Gospel of Mark together. New folks welcome.",
+        "image_url": null,
+        "kind": "Event",
+        "location": "Chapel room B",
+        "owner_notes": "INTERNAL: contact jane@example.com",
+        "contact_phone": "555-0100"
+      },
+      "relationships": {
+        "event": { "data": { "type": "Event", "id": "501" } },
+        "tags": { "data": [{ "type": "Tag", "id": "t-formation" }] }
+      }
+    },
+    {
+      "type": "EventInstance",
+      "id": "1002",
+      "attributes": {
+        "starts_at": "2026-12-20T16:00:00Z",
+        "ends_at": "2026-12-20T21:00:00Z",
+        "description": "Serve alongside local schools and small businesses for the morning, then regroup over cold drinks and grilled skewers. Kids welcome — bring a hat.",
+        "image_url": null,
+        "kind": "Event",
+        "location": "East parking lot"
+      },
+      "relationships": {
+        "event": { "data": { "type": "Event", "id": "502" } },
+        "tags": { "data": [{ "type": "Tag", "id": "t-family" }] }
+      }
+    },
+    {
+      "type": "EventInstance",
+      "id": "1003",
+      "attributes": {
+        "starts_at": "2026-12-21T17:00:00Z",
+        "ends_at": "2026-12-21T18:30:00Z",
+        "description": "Communion Sunday, with congregational prayer and reflection.",
+        "image_url": null,
+        "kind": "Event",
+        "location": "Sanctuary"
+      },
+      "relationships": {
+        "event": { "data": { "type": "Event", "id": "503" } },
+        "tags": { "data": [{ "type": "Tag", "id": "t-worship" }] }
+      }
+    },
+    {
+      "type": "EventInstance",
+      "id": "1004",
+      "attributes": {
+        "starts_at": "2026-12-27T15:30:00Z",
+        "ends_at": "2026-12-27T18:00:00Z",
+        "description": "Volunteer conversation partners needed. No experience required — just kindness.",
+        "image_url": null,
+        "kind": "Event",
+        "location": "Fellowship hall"
+      },
+      "relationships": {
+        "event": { "data": { "type": "Event", "id": "504" } },
+        "tags": { "data": [{ "type": "Tag", "id": "t-outreach" }] }
+      }
+    },
+    {
+      "type": "EventInstance",
+      "id": "1005",
+      "attributes": {
+        "starts_at": "2026-12-19T01:30:00Z",
+        "ends_at": "2026-12-19T04:00:00Z",
+        "description": "Dinner, games, and an honest conversation about belonging. 7th–12th grade.",
+        "image_url": null,
+        "kind": "Event",
+        "location": "Pavilion"
+      },
+      "relationships": {
+        "event": { "data": { "type": "Event", "id": "505" } },
+        "tags": { "data": [{ "type": "Tag", "id": "t-youth" }] }
+      }
+    },
+    {
+      "type": "EventInstance",
+      "id": "9999",
+      "attributes": {
+        "starts_at": "2026-12-25T17:00:00Z",
+        "ends_at": "2026-12-25T18:00:00Z",
+        "description": "Should not appear — link only.",
+        "image_url": null,
+        "kind": "Event",
+        "location": "Hidden"
+      },
+      "relationships": {
+        "event": { "data": { "type": "Event", "id": "599" } },
+        "tags": { "data": [] }
+      }
+    }
+  ],
+  "included": [
+    {
+      "type": "Event",
+      "id": "501",
+      "attributes": {
+        "title": "Lenten reading group",
+        "summary": "Formation",
+        "visible_in_church_center": true,
+        "link_only": false,
+        "featured": false,
+        "registration_url": null,
+        "church_center_url": "https://gospelcommchurch.churchcenter.com/registrations/events/501",
+        "owner": { "name": "Internal Owner", "email": "owner-secret@example.com" }
+      }
+    },
+    {
+      "type": "Event",
+      "id": "502",
+      "attributes": {
+        "title": "Neighborhood clean-up & grill",
+        "summary": "Family serve day",
+        "visible_in_church_center": true,
+        "link_only": false,
+        "featured": true,
+        "registration_url": "https://gospelcommchurch.churchcenter.com/registrations/events/502",
+        "church_center_url": "https://gospelcommchurch.churchcenter.com/calendar/event/502",
+        "owner": { "email": "private@example.com", "phone": "555-0199" }
+      }
+    },
+    {
+      "type": "Event",
+      "id": "503",
+      "attributes": {
+        "title": "Sunday worship & communion",
+        "summary": "Worship",
+        "visible_in_church_center": true,
+        "link_only": false,
+        "featured": false,
+        "registration_url": null,
+        "church_center_url": "https://gospelcommchurch.churchcenter.com/calendar/event/503"
+      }
+    },
+    {
+      "type": "Event",
+      "id": "504",
+      "attributes": {
+        "title": "Community breakfast",
+        "summary": "Outreach",
+        "visible_in_church_center": true,
+        "link_only": false,
+        "featured": false,
+        "registration_url": "https://gospelcommchurch.churchcenter.com/registrations/events/504",
+        "church_center_url": "https://gospelcommchurch.churchcenter.com/calendar/event/504"
+      }
+    },
+    {
+      "type": "Event",
+      "id": "505",
+      "attributes": {
+        "title": "Youth night — Friday fires",
+        "summary": "Youth",
+        "visible_in_church_center": true,
+        "link_only": false,
+        "featured": false,
+        "registration_url": null,
+        "church_center_url": "https://gospelcommchurch.churchcenter.com/calendar/event/505"
+      }
+    },
+    {
+      "type": "Event",
+      "id": "599",
+      "attributes": {
+        "title": "Staff-only planning",
+        "summary": "Internal",
+        "visible_in_church_center": false,
+        "link_only": true,
+        "featured": false,
+        "registration_url": null,
+        "church_center_url": null
+      }
+    },
+    {
+      "type": "Tag",
+      "id": "t-formation",
+      "attributes": { "name": "Formation / Classes" }
+    },
+    {
+      "type": "Tag",
+      "id": "t-family",
+      "attributes": { "name": "Family Ministry" }
+    },
+    {
+      "type": "Tag",
+      "id": "t-worship",
+      "attributes": { "name": "Worship Gatherings" }
+    },
+    {
+      "type": "Tag",
+      "id": "t-outreach",
+      "attributes": { "name": "Outreach & Serve" }
+    },
+    {
+      "type": "Tag",
+      "id": "t-youth",
+      "attributes": { "name": "Youth & Students" }
+    }
+  ]
+}

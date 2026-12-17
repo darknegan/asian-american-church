@@ -13,6 +13,10 @@ export interface ChurchEvent {
   readonly description: string;
   readonly imageSrc: string;
   readonly alt: string;
+  readonly startsAt: string;
+  readonly endsAt: string;
+  readonly registrationUrl: string | null;
+  readonly churchCenterUrl: string | null;
 }
 
 export interface EventGroup {
@@ -21,19 +25,7 @@ export interface EventGroup {
   readonly events: readonly ChurchEvent[];
 }
 
-export interface FeaturedEvent {
-  readonly category: EventCategory;
-  readonly day: string;
-  readonly date: string;
-  readonly month: string;
-  readonly dateLabel: string;
-  readonly timeRange: string;
-  readonly location: string;
-  readonly title: string;
-  readonly description: string;
-  readonly imageSrc: string;
-  readonly alt: string;
-}
+export type FeaturedEvent = ChurchEvent;
 
 export interface CategoryFilter {
   readonly id: 'all' | EventCategory;

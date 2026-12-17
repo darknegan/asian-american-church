@@ -11,55 +11,95 @@
 
   <section class="hero-tools" aria-label="Month picker">
     <div class="gcc-container hero-tools__inner">
-      <button type="button" class="hero-tools__nav" aria-label="Previous month">&larr;</button>
+      <button type="button" class="hero-tools__nav" aria-label="Previous month" (click)="previousMonth()">
+        &larr;
+      </button>
       <div class="hero-tools__label">
-        <p class="hero-tools__month">March 2026</p>
-        <p class="hero-tools__count">24 events this month</p>
+        <p class="hero-tools__month">{{ monthLabel() }}</p>
+        <p class="hero-tools__count">
+          @if (isLoading()) {
+            Loading events…
+          } @else {
+            {{ monthEventCount() }} events this month
+          }
+        </p>
       </div>
-      <button type="button" class="hero-tools__nav" aria-label="Next month">&rarr;</button>
+      <button type="button" class="hero-tools__nav" aria-label="Next month" (click)="nextMonth()">
+        &rarr;
+      </button>
     </div>
   </section>
 
-  <section class="featured" aria-labelledby="featured-heading">
-    <div class="gcc-container featured__inner">
-      <figure class="featured__media">
-        <img
-          [ngSrc]="featured.imageSrc"
-          width="1200"
-          height="900"
-          priority
-          [alt]="featured.alt"
-          class="featured__img"
-        />
-        <figcaption class="featured__tag">
-          Featured · {{ featured.category }}
-        </figcaption>
-      </figure>
-      <div class="featured__body">
-        <div class="featured__date">
-          <span class="featured__date-day">{{ featured.day }}</span>
-          <span class="featured__date-num">{{ featured.date }}</span>
-          <span class="featured__date-month">{{ featured.month }}</span>
-        </div>
-        <h2 id="featured-heading" class="featured__title">{{ featured.title }}</h2>
-        <dl class="featured__meta">
-          <div>
-            <dt>When</dt>
-            <dd>{{ featured.dateLabel }} · {{ featured.timeRange }}</dd>
+  @if (loadError()) {
+    <section class="gcc-container timeline__status" aria-live="polite">
+      <p class="timeline__empty">{{ loadError() }}</p>
+      <button type="button" class="gcc-btn gcc-btn--outline-events" (click)="reload()">Try again</button>
+    </section>
+  }
+
+  @if (featured(); as feat) {
+    <section class="featured" aria-labelledby="featured-heading">
+      <div class="gcc-container featured__inner">
+        <figure class="featured__media">
+          @if (isRemoteImage(feat.imageSrc)) {
+            <img
+              [src]="feat.imageSrc"
+              width="1200"
+              height="900"
+              [alt]="feat.alt"
+              class="featured__img"
+            />
+          } @else {
+            <img
+              [ngSrc]="feat.imageSrc"
+              width="1200"
+              height="900"
+              priority
+              [alt]="feat.alt"
+              class="featured__img"
+            />
+          }
+          <figcaption class="featured__tag">
+            Featured · {{ feat.category }}
+          </figcaption>
+        </figure>
+        <div class="featured__body">
+          <div class="featured__date">
+            <span class="featured__date-day">{{ feat.day }}</span>
+            <span class="featured__date-num">{{ feat.date }}</span>
+            <span class="featured__date-month">{{ feat.month }}</span>
           </div>
-          <div>
-            <dt>Where</dt>
-            <dd>{{ featured.location }}</dd>
+          <h2 id="featured-heading" class="featured__title">{{ feat.title }}</h2>
+          <dl class="featured__meta">
+            <div>
+              <dt>When</dt>
+              <dd>{{ feat.dateLabel }} · {{ feat.timeRange }}</dd>
+            </div>
+            <div>
+              <dt>Where</dt>
+              <dd>{{ feat.location }}</dd>
+            </div>
+          </dl>
+          <p class="featured__text">{{ feat.description }}</p>
+          <div class="featured__actions">
+            @if (rsvpHref(feat); as href) {
+              <a
+                [href]="href"
+                class="gcc-btn gcc-btn--navy"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                RSVP &amp; DETAILS
+              </a>
+            }
+            <button type="button" class="gcc-btn gcc-btn--outline-events" (click)="addToCalendar(feat)">
+              ADD TO CALENDAR
+            </button>
           </div>
-        </dl>
-        <p class="featured__text">{{ featured.description }}</p>
-        <div class="featured__actions">
-          <a routerLink="/events" class="gcc-btn gcc-btn--navy">RSVP &amp; DETAILS</a>
-          <a routerLink="/events" class="gcc-btn gcc-btn--outline-events">ADD TO CALENDAR</a>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
+  }
 
   <section class="filter" aria-label="Event filters">
     <div class="gcc-container filter__inner">
@@ -89,6 +129,10 @@
 
   <section class="timeline" aria-label="Event timeline">
     <div class="gcc-container">
+      @if (isLoading()) {
+        <p class="timeline__empty">Loading the calendar…</p>
+      }
+
       @for (group of visibleGroups(); track group.label) {
         <div class="group">
           <header class="group__head">
@@ -106,13 +150,23 @@
                 </div>
 
                 <figure class="event-card__thumb">
-                  <img
-                    [ngSrc]="event.imageSrc"
-                    width="300"
-                    height="300"
-                    [alt]="event.alt"
-                    class="event-card__img"
-                  />
+                  @if (isRemoteImage(event.imageSrc)) {
+                    <img
+                      [src]="event.imageSrc"
+                      width="300"
+                      height="300"
+                      [alt]="event.alt"
+                      class="event-card__img"
+                    />
+                  } @else {
+                    <img
+                      [ngSrc]="event.imageSrc"
+                      width="300"
+                      height="300"
+                      [alt]="event.alt"
+                      class="event-card__img"
+                    />
+                  }
                 </figure>
 
                 <div class="event-card__body">
@@ -124,22 +178,35 @@
                   <p class="event-card__desc">{{ event.description }}</p>
                 </div>
 
-                <a routerLink="/events" class="event-card__btn gcc-btn gcc-btn--navy">DETAILS</a>
+                @if (rsvpHref(event); as detailsHref) {
+                  <a
+                    [href]="detailsHref"
+                    class="event-card__btn gcc-btn gcc-btn--navy"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    DETAILS
+                  </a>
+                } @else {
+                  <button
+                    type="button"
+                    class="event-card__btn gcc-btn gcc-btn--outline-events"
+                    (click)="addToCalendar(event)"
+                  >
+                    ADD TO CAL
+                  </button>
+                }
               </li>
             }
           </ul>
         </div>
       }
 
-      @if (visibleGroups().length === 0) {
+      @if (!isLoading() && !loadError() && visibleGroups().length === 0) {
         <p class="timeline__empty">
-          No events in this category this month. Try another filter.
+          No events in this category this month. Try another filter or another month.
         </p>
       }
-
-      <div class="timeline__more">
-        <a routerLink="/events" class="gcc-btn gcc-btn--outline-events">VIEW APRIL EVENTS</a>
-      </div>
     </div>
   </section>
 
@@ -150,8 +217,23 @@
         <p class="submit__body">
           Tell us about it — from block parties to workshops, we love helping our members lead.
         </p>
+        @if (!eventRequestConfigured) {
+          <p class="submit__hint">
+            The Church Center event request form link will appear here once configured in
+            <code>CHURCH_CENTER_EVENT_REQUEST_URL</code>.
+          </p>
+        }
       </div>
-      <a routerLink="/about" class="gcc-btn gcc-btn--navy submit__cta">PROPOSE AN EVENT</a>
+      @if (eventRequestConfigured) {
+        <a
+          [href]="eventRequestUrl"
+          class="gcc-btn gcc-btn--navy submit__cta"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          REQUEST AN EVENT
+        </a>
+      }
     </div>
   </section>
 </article>

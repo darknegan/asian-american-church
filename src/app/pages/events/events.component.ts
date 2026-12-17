@@ -1,212 +1,77 @@
 import { NgOptimizedImage } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
-
-import { CHURCH_IMAGES } from '../../shared/church-assets';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
 
 import {
+  CHURCH_CENTER_EVENT_REQUEST_URL,
+  isChurchCenterEventRequestConfigured,
+} from '../../shared/church-center.urls';
+
+import { buildIcsCalendarEvent, downloadIcsFile } from './events-ics';
+import { rsvpUrl } from './events.mapper';
+import {
   CategoryFilter,
+  ChurchEvent,
   EventCategory,
   EventGroup,
   FeaturedEvent,
 } from './events.models';
+import { EventsService } from './events.service';
 
 type FilterId = CategoryFilter['id'];
 
 @Component({
   selector: 'app-events',
   standalone: true,
-  imports: [NgOptimizedImage, RouterLink],
+  imports: [NgOptimizedImage],
   templateUrl: './events.component.html',
   styleUrl: './events.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EventsComponent {
-  readonly featured: FeaturedEvent = {
-    category: 'Family',
-    day: 'Sat',
-    date: '15',
-    month: 'Mar',
-    dateLabel: 'Saturday, March 15',
-    timeRange: '9:00 am – 1:00 pm',
-    location: 'East parking lot',
-    title: 'Neighborhood clean-up & grill',
-    description:
-      'Serve alongside local schools and small businesses for the morning, then regroup over cold drinks and grilled skewers. Kids welcome — bring a hat.',
-    imageSrc: CHURCH_IMAGES.eventB,
-    alt: 'Volunteers gathered for a neighborhood service day',
-  };
+  private readonly eventsService = inject(EventsService);
 
-  readonly groups: readonly EventGroup[] = [
-    {
-      label: 'This week',
-      range: 'March 10 – March 16',
-      events: [
-        {
-          id: 'ev1',
-          category: 'Formation',
-          day: 'Wed',
-          date: '12',
-          month: 'Mar',
-          dateLabel: 'Wednesday, March 12',
-          timeRange: '7:00 pm',
-          location: 'Chapel room B',
-          title: 'Lenten reading group',
-          description:
-            'Week three of walking through the Gospel of Mark together. New folks welcome.',
-          imageSrc: CHURCH_IMAGES.gallery07,
-          alt: 'Small group gathered around a table for study',
-        },
-        {
-          id: 'ev2',
-          category: 'Youth',
-          day: 'Fri',
-          date: '14',
-          month: 'Mar',
-          dateLabel: 'Friday, March 14',
-          timeRange: '6:30 pm',
-          location: 'Pavilion',
-          title: 'Youth night — Friday fires',
-          description:
-            'Dinner, games, and an honest conversation about belonging. 7th–12th grade.',
-          imageSrc: CHURCH_IMAGES.youth,
-          alt: 'Youth gathered around an outdoor fire pit',
-        },
-        {
-          id: 'ev3',
-          category: 'Family',
-          day: 'Sat',
-          date: '15',
-          month: 'Mar',
-          dateLabel: 'Saturday, March 15',
-          timeRange: '9:00 am',
-          location: 'East parking lot',
-          title: 'Neighborhood clean-up & grill',
-          description:
-            'Serve alongside local partners; stay for skewers. Kids welcome — bring a hat.',
-          imageSrc: CHURCH_IMAGES.eventB,
-          alt: 'Volunteers cleaning the neighborhood together',
-        },
-        {
-          id: 'ev4',
-          category: 'Worship',
-          day: 'Sun',
-          date: '16',
-          month: 'Mar',
-          dateLabel: 'Sunday, March 16',
-          timeRange: '10:00 am',
-          location: 'Sanctuary',
-          title: 'Sunday worship & communion',
-          description:
-            'Communion Sunday, with congregational prayer and reflection.',
-          imageSrc: CHURCH_IMAGES.worship,
-          alt: 'Congregation in worship during a Sunday service',
-        },
-      ],
-    },
-    {
-      label: 'Next week',
-      range: 'March 17 – March 23',
-      events: [
-        {
-          id: 'ev5',
-          category: 'Formation',
-          day: 'Tue',
-          date: '18',
-          month: 'Mar',
-          dateLabel: 'Tuesday, March 18',
-          timeRange: '6:30 pm',
-          location: 'Library',
-          title: 'Parenting roundtable',
-          description:
-            'Seasoned parents share what has mattered; childcare provided with RSVP.',
-          imageSrc: CHURCH_IMAGES.gallery02,
-          alt: 'Parents in conversation around a table',
-        },
-        {
-          id: 'ev6',
-          category: 'Worship',
-          day: 'Wed',
-          date: '19',
-          month: 'Mar',
-          dateLabel: 'Wednesday, March 19',
-          timeRange: '7:30 pm',
-          location: 'Chapel',
-          title: 'Midweek prayer',
-          description:
-            'One quiet hour to bring our city and families before the Lord.',
-          imageSrc: CHURCH_IMAGES.prayer,
-          alt: 'Small group praying in a quiet chapel',
-        },
-        {
-          id: 'ev7',
-          category: 'Outreach',
-          day: 'Sat',
-          date: '22',
-          month: 'Mar',
-          dateLabel: 'Saturday, March 22',
-          timeRange: '8:30 am',
-          location: 'Fellowship hall',
-          title: 'Community breakfast',
-          description:
-            'Volunteer conversation partners needed. No experience required — just kindness.',
-          imageSrc: CHURCH_IMAGES.outreach,
-          alt: 'Members gathered for a morning breakfast',
-        },
-      ],
-    },
-    {
-      label: 'Later in March',
-      range: 'March 24 – April 6',
-      events: [
-        {
-          id: 'ev8',
-          category: 'Family',
-          day: 'Sun',
-          date: '23',
-          month: 'Mar',
-          dateLabel: 'Sunday, March 23',
-          timeRange: 'After worship',
-          location: 'Fellowship hall',
-          title: 'First-Sunday lunch',
-          description:
-            'Bring a dish, or simply come hungry. Long tables, deep stories.',
-          imageSrc: CHURCH_IMAGES.fellowship,
-          alt: 'Community lunch shared around long tables',
-        },
-        {
-          id: 'ev9',
-          category: 'Youth',
-          day: 'Fri',
-          date: '28',
-          month: 'Mar',
-          dateLabel: 'Friday, March 28',
-          timeRange: '9:00 am',
-          location: 'Trailhead',
-          title: 'College group hike',
-          description:
-            'Low-key day hike plus picnic lunch. Carpool from the church at 8:30 am.',
-          imageSrc: CHURCH_IMAGES.gallery05,
-          alt: 'College students hiking an open trail',
-        },
-        {
-          id: 'ev10',
-          category: 'Worship',
-          day: 'Sun',
-          date: '30',
-          month: 'Mar',
-          dateLabel: 'Sunday, March 30',
-          timeRange: '10:00 am',
-          location: 'Sanctuary',
-          title: 'Palm Sunday',
-          description:
-            'A processional from the lobby into Holy Week. All ages invited to carry palms.',
-          imageSrc: CHURCH_IMAGES.communityC,
-          alt: 'Congregation processing with palms',
-        },
-      ],
-    },
-  ];
+  readonly eventRequestUrl = CHURCH_CENTER_EVENT_REQUEST_URL;
+  readonly eventRequestConfigured = isChurchCenterEventRequestConfigured();
+
+  private readonly viewMonth = signal(this.currentMonthSeed());
+
+  readonly monthLabel = computed(() => {
+    const { year, month } = this.viewMonth();
+    return new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' }).format(
+      new Date(year, month - 1, 1),
+    );
+  });
+
+  readonly eventsResource = rxResource({
+    params: () => this.viewMonth(),
+    stream: ({ params }) => this.eventsService.loadMonth(params.year, params.month),
+  });
+
+  readonly loadError = computed(() => {
+    const err = this.eventsResource.error();
+    return err ? 'We could not load events right now. Please try again in a moment.' : null;
+  });
+
+  readonly isLoading = computed(() => this.eventsResource.isLoading());
+
+  readonly allEvents = computed(() => this.eventsResource.value()?.events ?? []);
+
+  readonly groups = computed<readonly EventGroup[]>(
+    () => this.eventsResource.value()?.groups ?? [],
+  );
+
+  readonly featured = computed<FeaturedEvent | null>(
+    () => this.eventsResource.value()?.featured ?? null,
+  );
+
+  readonly monthEventCount = computed(() => this.allEvents().length);
 
   readonly activeFilter = signal<FilterId>('all');
 
@@ -219,11 +84,9 @@ export class EventsComponent {
       Youth: 0,
     };
     let total = 0;
-    for (const group of this.groups) {
-      for (const ev of group.events) {
-        counts[ev.category] += 1;
-        total += 1;
-      }
+    for (const ev of this.allEvents()) {
+      counts[ev.category] += 1;
+      total += 1;
     }
     return [
       { id: 'all', label: 'All events', count: total },
@@ -237,8 +100,9 @@ export class EventsComponent {
 
   readonly visibleGroups = computed<readonly EventGroup[]>(() => {
     const active = this.activeFilter();
-    if (active === 'all') return this.groups;
-    return this.groups
+    const source = this.groups();
+    if (active === 'all') return source;
+    return source
       .map((g) => ({ ...g, events: g.events.filter((e) => e.category === active) }))
       .filter((g) => g.events.length > 0);
   });
@@ -247,7 +111,55 @@ export class EventsComponent {
     this.activeFilter.set(id);
   }
 
+  previousMonth(): void {
+    this.viewMonth.update((m) => shiftMonth(m, -1));
+    this.activeFilter.set('all');
+  }
+
+  nextMonth(): void {
+    this.viewMonth.update((m) => shiftMonth(m, 1));
+    this.activeFilter.set('all');
+  }
+
+  rsvpHref(event: ChurchEvent | FeaturedEvent): string | null {
+    return rsvpUrl(event);
+  }
+
+  addToCalendar(event: ChurchEvent | FeaturedEvent): void {
+    const ics = buildIcsCalendarEvent({
+      uid: event.id,
+      title: event.title,
+      description: event.description,
+      location: event.location,
+      startsAt: event.startsAt,
+      endsAt: event.endsAt,
+    });
+    const safeName = event.title.replace(/[^a-z0-9]+/gi, '-').toLowerCase();
+    downloadIcsFile(`${safeName || 'event'}.ics`, ics);
+  }
+
   categoryTagClass(category: EventCategory): string {
     return `tag tag--${category.toLowerCase()}`;
   }
+
+  isRemoteImage(src: string): boolean {
+    return src.startsWith('http://') || src.startsWith('https://');
+  }
+
+  reload(): void {
+    this.eventsResource.reload();
+  }
+
+  private currentMonthSeed(): { year: number; month: number } {
+    const now = new Date();
+    return { year: now.getFullYear(), month: now.getMonth() + 1 };
+  }
+}
+
+function shiftMonth(
+  current: { year: number; month: number },
+  delta: number,
+): { year: number; month: number } {
+  const d = new Date(current.year, current.month - 1 + delta, 1);
+  return { year: d.getFullYear(), month: d.getMonth() + 1 };
 }

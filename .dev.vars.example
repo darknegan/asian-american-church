@@ -1,0 +1,9 @@
+# Copy to `.dev.vars` for local `wrangler dev` / `npm run preview`.
+# `.dev.vars` is gitignored — never commit real credentials.
+
+# Serve recorded PCO fixtures at /api/pco/events without calling Planning Center:
+PCO_USE_MOCK=true
+
+# When PCO_USE_MOCK is not true, set Personal Access Token credentials (Drake sets in production):
+# PCO_APP_ID=your_app_id
+# PCO_SECRET=your_secret

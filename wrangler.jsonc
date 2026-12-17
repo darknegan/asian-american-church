@@ -7,6 +7,9 @@
   "observability": {
     "enabled": true
   },
+  "build": {
+    "command": "npm run build"
+  },
   "assets": {
     // Angular `application` builder emits browser bundles here (not `dist/` root).
     "directory": "dist/asian-american-church/browser",

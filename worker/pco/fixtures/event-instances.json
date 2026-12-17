@@ -4,8 +4,8 @@
       "type": "EventInstance",
       "id": "1001",
       "attributes": {
-        "starts_at": "2026-12-18T02:00:00Z",
-        "ends_at": "2026-12-18T03:30:00Z",
+        "starts_at": "2026-12-18T01:00:00Z",
+        "ends_at": "2026-12-18T02:30:00Z",
         "description": "Week three of walking through the Gospel of Mark together. New folks welcome.",
         "image_url": null,
         "kind": "Event",
@@ -22,8 +22,8 @@
       "type": "EventInstance",
       "id": "1002",
       "attributes": {
-        "starts_at": "2026-12-20T16:00:00Z",
-        "ends_at": "2026-12-20T21:00:00Z",
+        "starts_at": "2026-12-19T15:00:00Z",
+        "ends_at": "2026-12-19T19:00:00Z",
         "description": "Serve alongside local schools and small businesses for the morning, then regroup over cold drinks and grilled skewers. Kids welcome — bring a hat.",
         "image_url": null,
         "kind": "Event",
@@ -38,8 +38,8 @@
       "type": "EventInstance",
       "id": "1003",
       "attributes": {
-        "starts_at": "2026-12-21T17:00:00Z",
-        "ends_at": "2026-12-21T18:30:00Z",
+        "starts_at": "2026-12-20T16:00:00Z",
+        "ends_at": "2026-12-20T18:00:00Z",
         "description": "Communion Sunday, with congregational prayer and reflection.",
         "image_url": null,
         "kind": "Event",
@@ -71,7 +71,7 @@
       "id": "1005",
       "attributes": {
         "starts_at": "2026-12-19T01:30:00Z",
-        "ends_at": "2026-12-19T04:00:00Z",
+        "ends_at": "2026-12-19T04:30:00Z",
         "description": "Dinner, games, and an honest conversation about belonging. 7th–12th grade.",
         "image_url": null,
         "kind": "Event",

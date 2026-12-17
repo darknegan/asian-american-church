@@ -39,6 +39,16 @@ async function main() {
     await page.goto(`${BASE_URL}/events`, { waitUntil: 'domcontentloaded', timeout: 120000 });
     await waitForEventsLoaded(page);
     await page.locator('.featured__title').first().waitFor({ state: 'visible', timeout: 30000 });
+    const footerLogo = page.locator('.footer__logo');
+    await footerLogo.scrollIntoViewIfNeeded();
+    await footerLogo.waitFor({ state: 'visible', timeout: 10000 });
+    const logoOk = await footerLogo.evaluate((img) => {
+      const el = img;
+      return el instanceof HTMLImageElement && el.complete && el.naturalWidth > 0;
+    });
+    if (!logoOk) {
+      errors.push('footer logo did not load');
+    }
     await page.screenshot({
       path: path.join(ARTIFACTS, `${name}.png`),
       fullPage: true,

@@ -4,7 +4,14 @@ import type { PcoEventDto, PcoEventsApiResponse } from './events-api.types';
 import { categoryFromPcoTags } from './events-tag-map';
 import type { ChurchEvent, EventGroup, FeaturedEvent } from './events.models';
 
-const DISPLAY_TIMEZONE = 'America/Los_Angeles';
+/** Rogers, AR — Gospel Community Church */
+const DISPLAY_TIMEZONE = 'America/Chicago';
+
+interface ChicagoYmd {
+  readonly year: number;
+  readonly month: number;
+  readonly day: number;
+}
 
 const datePartFmt = new Intl.DateTimeFormat('en-US', {
   timeZone: DISPLAY_TIMEZONE,
@@ -33,6 +40,92 @@ const timeFmt = new Intl.DateTimeFormat('en-US', {
   hour: 'numeric',
   minute: '2-digit',
 });
+
+const rangeDayFmt = new Intl.DateTimeFormat('en-US', {
+  timeZone: DISPLAY_TIMEZONE,
+  month: 'long',
+  day: 'numeric',
+});
+
+function chicagoYmdFromIso(iso: string): ChicagoYmd {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: DISPLAY_TIMEZONE,
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+  }).formatToParts(new Date(iso));
+  const read = (type: string): number =>
+    Number(parts.find((p) => p.type === type)?.value ?? '0');
+  return { year: read('year'), month: read('month'), day: read('day') };
+}
+
+function chicagoYmdFromInstant(instant: Date): ChicagoYmd {
+  return chicagoYmdFromIso(instant.toISOString());
+}
+
+function ymdOrdinal(ymd: ChicagoYmd): number {
+  return ymd.year * 10_000 + ymd.month * 100 + ymd.day;
+}
+
+function instantForChicagoDate(ymd: ChicagoYmd): Date {
+  let t = Date.UTC(ymd.year, ymd.month - 1, ymd.day, 18, 0, 0);
+  for (let i = 0; i < 48; i += 1) {
+    const p = chicagoYmdFromInstant(new Date(t));
+    if (p.year === ymd.year && p.month === ymd.month && p.day === ymd.day) {
+      return new Date(t);
+    }
+    const deltaDays = ymd.day - p.day + (ymd.month - p.month) * 31 + (ymd.year - p.year) * 372;
+    t += deltaDays * 86_400_000;
+  }
+  return new Date(t);
+}
+
+function addChicagoDays(ymd: ChicagoYmd, days: number): ChicagoYmd {
+  const t = instantForChicagoDate(ymd).getTime() + days * 86_400_000;
+  return chicagoYmdFromInstant(new Date(t));
+}
+
+function chicagoWeekdaySundayZero(iso: string): number {
+  const label = new Intl.DateTimeFormat('en-US', {
+    timeZone: DISPLAY_TIMEZONE,
+    weekday: 'short',
+  }).format(new Date(iso));
+  const map: Record<string, number> = {
+    Sun: 0,
+    Mon: 1,
+    Tue: 2,
+    Wed: 3,
+    Thu: 4,
+    Fri: 5,
+    Sat: 6,
+  };
+  return map[label] ?? 0;
+}
+
+function mondayOfWeekContaining(ymd: ChicagoYmd): ChicagoYmd {
+  const iso = instantForChicagoDate(ymd).toISOString();
+  const dow = chicagoWeekdaySundayZero(iso);
+  const diff = dow === 0 ? -6 : 1 - dow;
+  return addChicagoDays(ymd, diff);
+}
+
+function lastDayOfGregorianMonth(year: number, month: number): number {
+  return new Date(Date.UTC(year, month, 0)).getUTCDate();
+}
+
+function formatChicagoRange(start: ChicagoYmd, end: ChicagoYmd): string {
+  const s = instantForChicagoDate(start);
+  const e = instantForChicagoDate(end);
+  return `${rangeDayFmt.format(s)} – ${rangeDayFmt.format(e)}`;
+}
+
+function referenceChicagoYmd(month: { year: number; month: number }): ChicagoYmd {
+  const today = chicagoYmdFromInstant(new Date());
+  if (today.year === month.year && today.month === month.month) {
+    return today;
+  }
+  return { year: month.year, month: month.month, day: 15 };
+}
 
 function formatTimeRange(startsAt: string, endsAt: string): string {
   const start = timeFmt.format(new Date(startsAt));
@@ -80,7 +173,10 @@ function mapEvent(dto: PcoEventDto): ChurchEvent {
   };
 }
 
-export function pickFeaturedFromDtos(dtos: readonly PcoEventDto[], mapped: readonly ChurchEvent[]): FeaturedEvent | null {
+export function pickFeaturedFromDtos(
+  dtos: readonly PcoEventDto[],
+  mapped: readonly ChurchEvent[],
+): FeaturedEvent | null {
   const featuredDto = dtos.find((d) => d.featured);
   if (featuredDto) {
     const match = mapped.find((e) => e.id === featuredDto.id);
@@ -90,69 +186,77 @@ export function pickFeaturedFromDtos(dtos: readonly PcoEventDto[], mapped: reado
   return first ? { ...first } : null;
 }
 
-function startOfWeek(d: Date): Date {
-  const copy = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
-  const day = copy.getUTCDay();
-  const diff = day === 0 ? -6 : 1 - day;
-  copy.setUTCDate(copy.getUTCDate() + diff);
-  return copy;
-}
-
-function endOfWeek(d: Date): Date {
-  const start = startOfWeek(d);
-  const end = new Date(start);
-  end.setUTCDate(end.getUTCDate() + 6);
-  return end;
-}
-
-function formatRange(start: Date, end: Date): string {
-  const fmt = new Intl.DateTimeFormat('en-US', {
-    timeZone: DISPLAY_TIMEZONE,
-    month: 'long',
-    day: 'numeric',
-  });
-  return `${fmt.format(start)} – ${fmt.format(end)}`;
-}
-
 export function groupEventsForMonth(
   events: readonly ChurchEvent[],
   month: { year: number; month: number },
 ): readonly EventGroup[] {
   if (events.length === 0) return [];
 
-  const anchor = new Date(Date.UTC(month.year, month.month - 1, 15));
-  const thisWeekStart = startOfWeek(anchor);
-  const thisWeekEnd = endOfWeek(anchor);
-  const nextWeekStart = new Date(thisWeekStart);
-  nextWeekStart.setUTCDate(nextWeekStart.getUTCDate() + 7);
-  const nextWeekEnd = new Date(thisWeekEnd);
-  nextWeekEnd.setUTCDate(nextWeekEnd.getUTCDate() + 7);
+  const ref = referenceChicagoYmd(month);
+  const thisMonday = mondayOfWeekContaining(ref);
+  const thisSunday = addChicagoDays(thisMonday, 6);
+  const nextMonday = addChicagoDays(thisMonday, 7);
+  const nextSunday = addChicagoDays(thisSunday, 7);
+
+  const monthFirst: ChicagoYmd = { year: month.year, month: month.month, day: 1 };
+  const monthLast: ChicagoYmd = {
+    year: month.year,
+    month: month.month,
+    day: lastDayOfGregorianMonth(month.year, month.month),
+  };
+
+  const thisMonOrd = ymdOrdinal(thisMonday);
+  const thisSunOrd = ymdOrdinal(thisSunday);
+  const nextMonOrd = ymdOrdinal(nextMonday);
+  const nextSunOrd = ymdOrdinal(nextSunday);
+  const monthFirstOrd = ymdOrdinal(monthFirst);
+  const monthLastOrd = ymdOrdinal(monthLast);
+
+  const monthShort = monthShortFmt.format(instantForChicagoDate(monthFirst));
+
+  const earlierEnd = addChicagoDays(thisMonday, -1);
+  const laterStart = addChicagoDays(nextSunday, 1);
 
   const buckets: { label: string; range: string; items: ChurchEvent[] }[] = [
     {
+      label: `Earlier in ${monthShort}`,
+      range: formatChicagoRange(monthFirst, earlierEnd),
+      items: [],
+    },
+    {
       label: 'This week',
-      range: formatRange(thisWeekStart, thisWeekEnd),
+      range: formatChicagoRange(thisMonday, thisSunday),
       items: [],
     },
     {
       label: 'Next week',
-      range: formatRange(nextWeekStart, nextWeekEnd),
+      range: formatChicagoRange(nextMonday, nextSunday),
       items: [],
     },
     {
-      label: `Later in ${monthShortFmt.format(anchor)}`,
-      range: formatRange(nextWeekEnd, new Date(Date.UTC(month.year, month.month, 0))),
+      label: `Later in ${monthShort}`,
+      range: formatChicagoRange(laterStart, monthLast),
       items: [],
     },
   ];
 
-  for (const ev of events) {
-    const start = new Date(ev.startsAt);
-    if (start >= thisWeekStart && start <= thisWeekEnd) {
+  const sorted = [...events].sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+
+  for (const ev of sorted) {
+    const ymd = chicagoYmdFromIso(ev.startsAt);
+    const ord = ymdOrdinal(ymd);
+    if (ord < monthFirstOrd || ord > monthLastOrd) continue;
+
+    if (ord < thisMonOrd) {
       buckets[0].items.push(ev);
-    } else if (start >= nextWeekStart && start <= nextWeekEnd) {
+    } else if (ord >= thisMonOrd && ord <= thisSunOrd) {
       buckets[1].items.push(ev);
+    } else if (ord >= nextMonOrd && ord <= nextSunOrd) {
+      buckets[2].items.push(ev);
+    } else if (ord > nextSunOrd) {
+      buckets[3].items.push(ev);
     } else {
+      // Days between thisSunday and nextMonday (should not happen for contiguous weeks)
       buckets[2].items.push(ev);
     }
   }

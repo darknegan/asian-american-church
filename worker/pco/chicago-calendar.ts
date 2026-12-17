@@ -36,6 +36,54 @@ export function chicagoYmdFromIso(iso: string): ChicagoYmd {
   return { year: read('year'), month: read('month'), day: read('day') };
 }
 
+function chicagoHms(instant: Date): { hour: number; minute: number; second: number } {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: CHICAGO_TZ,
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  }).formatToParts(instant);
+  const read = (type: string): number =>
+    Number(parts.find((p) => p.type === type)?.value ?? '0');
+  return { hour: read('hour'), minute: read('minute'), second: read('second') };
+}
+
+function compareYmd(a: ChicagoYmd, b: ChicagoYmd): number {
+  if (a.year !== b.year) return a.year - b.year;
+  if (a.month !== b.month) return a.month - b.month;
+  return a.day - b.day;
+}
+
+/** `00:00:00.000` on the given calendar day in `America/Chicago`, as a UTC instant. */
+export function chicagoMidnightInstant(year: number, month: number, day: number): Date {
+  const target: ChicagoYmd = { year, month, day };
+  let t = Date.UTC(year, month - 1, day, 6, 0, 0, 0);
+
+  for (let i = 0; i < 96; i += 1) {
+    const probe = new Date(t);
+    const ymd = chicagoYmdFromIso(probe.toISOString());
+    const cmp = compareYmd(ymd, target);
+
+    if (cmp < 0) {
+      t += 3_600_000;
+      continue;
+    }
+    if (cmp > 0) {
+      t -= 3_600_000;
+      continue;
+    }
+
+    const { hour, minute, second } = chicagoHms(probe);
+    if (hour === 0 && minute === 0 && second === 0) {
+      return probe;
+    }
+    t -= (hour * 3_600 + minute * 60 + second) * 1_000;
+  }
+
+  throw new Error(`Could not resolve Chicago midnight for ${year}-${month}-${day}`);
+}
+
 export function isInstantInChicagoMonth(
   iso: string,
   year: number,
@@ -45,34 +93,17 @@ export function isInstantInChicagoMonth(
   return ymd.year === year && ymd.month === month;
 }
 
-function lastDayOfGregorianMonth(year: number, month: number): number {
-  return new Date(Date.UTC(year, month, 0)).getUTCDate();
-}
-
-function instantForChicagoDate(ymd: ChicagoYmd): Date {
-  let t = Date.UTC(ymd.year, ymd.month - 1, ymd.day, 18, 0, 0);
-  for (let i = 0; i < 48; i += 1) {
-    const p = chicagoYmdFromIso(new Date(t).toISOString());
-    if (p.year === ymd.year && p.month === ymd.month && p.day === ymd.day) {
-      return new Date(t);
-    }
-    const deltaDays =
-      ymd.day - p.day + (ymd.month - p.month) * 31 + (ymd.year - p.year) * 372;
-    t += deltaDays * 86_400_000;
-  }
-  return new Date(t);
-}
-
 /** Inclusive Chicago month window as UTC ISO instants for PCO `where[starts_at]` queries. */
 export function chicagoMonthRangeIso(year: number, month: number): {
   startsAtGte: string;
   startsAtLte: string;
 } {
-  const first: ChicagoYmd = { year, month, day: 1 };
-  const lastDay = lastDayOfGregorianMonth(year, month);
-  const last: ChicagoYmd = { year, month, day: lastDay };
-  const start = instantForChicagoDate(first);
-  const endBase = instantForChicagoDate(last);
-  const end = new Date(endBase.getTime() + 24 * 86_400_000 - 1);
-  return { startsAtGte: start.toISOString(), startsAtLte: end.toISOString() };
+  const startsAtGte = chicagoMidnightInstant(year, month, 1).toISOString();
+  const nextMonth =
+    month === 12
+      ? { year: year + 1, month: 1 }
+      : { year, month: month + 1 };
+  const endExclusive = chicagoMidnightInstant(nextMonth.year, nextMonth.month, 1).getTime();
+  const startsAtLte = new Date(endExclusive - 1).toISOString();
+  return { startsAtGte, startsAtLte };
 }

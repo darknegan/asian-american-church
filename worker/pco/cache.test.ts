@@ -1,12 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { cacheKeyForRequest, storeCachedJson, withCacheHeaders } from './cache';
+import { cacheKeyForCanonicalUrl, storeCachedJson, withCacheHeaders } from './cache';
 
 describe('cache helpers', () => {
-  it('sorts query params for stable cache keys', () => {
-    const a = cacheKeyForRequest(new Request('https://x.test/api/pco/events?month=2026-03&foo=1'));
-    const b = cacheKeyForRequest(new Request('https://x.test/api/pco/events?foo=1&month=2026-03'));
-    expect(a.url).toBe(b.url);
+  it('uses canonical URL as cache key', () => {
+    const key = cacheKeyForCanonicalUrl('https://x.test/api/pco/events?month=2026-03');
+    expect(key.url).toBe('https://x.test/api/pco/events?month=2026-03');
   });
 
   it('adds cache-control with SWR', () => {
@@ -25,7 +24,8 @@ describe('cache helpers', () => {
       headers: { 'Content-Type': 'application/json' },
     });
 
-    await storeCachedJson(cache, key, response, { waitUntil } as ExecutionContext);
+    const ctx = { waitUntil } as unknown as ExecutionContext;
+    await storeCachedJson(cache, key, response, ctx);
     expect(waitUntil).toHaveBeenCalled();
     expect(put).toHaveBeenCalled();
   });

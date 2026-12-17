@@ -270,6 +270,14 @@ export function groupEventsForMonth(
     }));
 }
 
+function isInSelectedChicagoMonth(
+  startsAt: string,
+  month: { year: number; month: number },
+): boolean {
+  const ymd = chicagoYmdFromIso(startsAt);
+  return ymd.year === month.year && ymd.month === month.month;
+}
+
 export function mapPcoResponse(
   response: PcoEventsApiResponse,
   month: { year: number; month: number },
@@ -278,14 +286,23 @@ export function mapPcoResponse(
   groups: readonly EventGroup[];
   featured: FeaturedEvent | null;
 } {
-  const events = response.events.map(mapEvent);
+  const mapped = response.events.map(mapEvent);
+  const events = mapped.filter((ev) => isInSelectedChicagoMonth(ev.startsAt, month));
+  const dtosInMonth = response.events.filter((d) =>
+    isInSelectedChicagoMonth(d.startsAt, month),
+  );
   return {
     events,
     groups: groupEventsForMonth(events, month),
-    featured: pickFeaturedFromDtos(response.events, events),
+    featured: pickFeaturedFromDtos(dtosInMonth, events),
   };
 }
 
 export function rsvpUrl(event: ChurchEvent): string | null {
-  return event.registrationUrl ?? event.churchCenterUrl ?? null;
+  const url = event.registrationUrl ?? event.churchCenterUrl ?? null;
+  if (!url) return null;
+  if (url.startsWith('https://') || url.startsWith('http://')) {
+    return url;
+  }
+  return null;
 }

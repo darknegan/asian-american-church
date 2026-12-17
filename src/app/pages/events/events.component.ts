@@ -59,17 +59,19 @@ export class EventsComponent {
     return err ? 'We could not load events right now. Please try again in a moment.' : null;
   });
 
-  readonly isLoading = computed(() => this.eventsResource.isLoading());
-
-  readonly allEvents = computed(() => this.eventsResource.value()?.events ?? []);
-
-  readonly groups = computed<readonly EventGroup[]>(
-    () => this.eventsResource.value()?.groups ?? [],
+  readonly isLoading = computed(
+    () => this.eventsResource.isLoading() && !this.eventsResource.error(),
   );
 
-  readonly featured = computed<FeaturedEvent | null>(
-    () => this.eventsResource.value()?.featured ?? null,
+  private readonly monthView = computed(() =>
+    this.eventsResource.hasValue() ? this.eventsResource.value() : null,
   );
+
+  readonly allEvents = computed(() => this.monthView()?.events ?? []);
+
+  readonly groups = computed<readonly EventGroup[]>(() => this.monthView()?.groups ?? []);
+
+  readonly featured = computed<FeaturedEvent | null>(() => this.monthView()?.featured ?? null);
 
   readonly monthEventCount = computed(() => this.allEvents().length);
 

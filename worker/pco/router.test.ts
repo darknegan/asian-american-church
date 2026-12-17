@@ -19,9 +19,28 @@ describe('handlePcoApi', () => {
     expect(response.status).toBe(200);
   });
 
-  it('returns 404 for unknown types', async () => {
+  it('returns 404 JSON for unknown types', async () => {
     const response = await handlePcoApi(
       new Request('https://gcc.test/api/pco/unknown'),
+      env,
+      {} as ExecutionContext,
+    );
+    expect(response.status).toBe(404);
+    expect(response.headers.get('Content-Type')).toContain('application/json');
+  });
+
+  it('returns 404 JSON for extra path segments', async () => {
+    const response = await handlePcoApi(
+      new Request('https://gcc.test/api/pco/events/extra'),
+      env,
+      {} as ExecutionContext,
+    );
+    expect(response.status).toBe(404);
+  });
+
+  it('returns 404 JSON for /api/pco without type', async () => {
+    const response = await handlePcoApi(
+      new Request('https://gcc.test/api/pco'),
       env,
       {} as ExecutionContext,
     );

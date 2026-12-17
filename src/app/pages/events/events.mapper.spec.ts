@@ -127,6 +127,28 @@ describe('groupEventsForMonth (America/Chicago)', () => {
 });
 
 describe('mapPcoResponse', () => {
+  it('counts only events in the selected Chicago month', () => {
+    const response: PcoEventsApiResponse = {
+      events: [
+        dto({
+          id: 'may-late',
+          title: 'Late May service',
+          startsAt: '2025-06-01T00:30:00.000Z',
+          endsAt: '2025-06-01T01:30:00.000Z',
+        }),
+        dto({
+          id: 'june',
+          title: 'June service',
+          startsAt: '2025-06-02T16:00:00.000Z',
+          endsAt: '2025-06-02T17:00:00.000Z',
+        }),
+      ],
+      meta: { from: null, to: null, month: '2025-05' },
+    };
+    const vm = mapPcoResponse(response, { year: 2025, month: 5 });
+    expect(vm.events.map((e) => e.id)).toEqual(['may-late']);
+  });
+
   it('formats Sunday worship on a Sunday in America/Chicago', () => {
     const response: PcoEventsApiResponse = {
       events: [

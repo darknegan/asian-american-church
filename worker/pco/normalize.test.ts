@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import fixtureDoc from './fixtures/event-instances.json';
+import { isInstantInChicagoMonth } from './chicago-calendar';
 import {
-  assertAllowlistedPayload,
+  assertAllowlistedKeys,
+  assertFixturePayloadHasNoRawPii,
   filterByQueryRange,
   normalizeEventInstancesDocument,
-  parseEventsQuery,
 } from './normalize';
 import type { NormalizedPcoEvent, PcoJsonApiDocument } from './types';
 
@@ -22,18 +23,62 @@ describe('normalizeEventInstancesDocument', () => {
     expect(payload.events.some((e) => e.title.includes('Staff-only'))).toBe(false);
   });
 
-  it('strips PII and enforces allowlist', () => {
+  it('strips raw PCO PII from fixtures (test-only assertion)', () => {
     const payload = normalizeEventInstancesDocument(doc, {
       month: null,
       startsAtGte: null,
       startsAtLte: null,
     });
-    assertAllowlistedPayload(payload);
-    const blob = JSON.stringify(payload);
-    expect(blob).not.toMatch(/owner-secret|private@example.com|555-0100|owner_notes/i);
+    assertFixturePayloadHasNoRawPii(payload);
   });
 
-  it('filters by month query', () => {
+  it('allows public copy mentioning email, phone, microphone, and owner at runtime', () => {
+    const publicCopyDoc: PcoJsonApiDocument = {
+      data: [
+        {
+          type: 'EventInstance',
+          id: 'public-copy',
+          attributes: {
+            starts_at: '2026-12-20T16:00:00Z',
+            ends_at: '2026-12-20T18:00:00Z',
+            description:
+              'Bring your microphone; email the owner if you need a phone reminder.',
+            location: 'Main phone desk',
+            image_url: null,
+            kind: 'Event',
+          },
+          relationships: {
+            event: { data: { type: 'Event', id: 'ev-public' } },
+            tags: { data: [] },
+          },
+        },
+      ],
+      included: [
+        {
+          type: 'Event',
+          id: 'ev-public',
+          attributes: {
+            title: 'Owner outreach — email & phone signup',
+            summary: 'Outreach',
+            visible_in_church_center: true,
+            link_only: false,
+            featured: false,
+            registration_url: null,
+            church_center_url: 'https://example.com/event',
+          },
+        },
+      ],
+    };
+    const payload = normalizeEventInstancesDocument(publicCopyDoc, {
+      month: '2026-12',
+      startsAtGte: null,
+      startsAtLte: null,
+    });
+    expect(() => assertAllowlistedKeys(payload)).not.toThrow();
+    expect(payload.events[0]?.description).toMatch(/microphone/i);
+  });
+
+  it('filters by Chicago month query', () => {
     const all = normalizeEventInstancesDocument(doc, {
       month: null,
       startsAtGte: null,
@@ -46,7 +91,7 @@ describe('normalizeEventInstancesDocument', () => {
     });
     expect(decOnly.events.length).toBeLessThanOrEqual(all.events.length);
     for (const ev of decOnly.events) {
-      expect(ev.startsAt.startsWith('2026-12')).toBe(true);
+      expect(isInstantInChicagoMonth(ev.startsAt, 2026, 12)).toBe(true);
     }
   });
 
@@ -105,13 +150,5 @@ describe('filterByQueryRange', () => {
       startsAtLte: '2026-03-31T23:59:59Z',
     });
     expect(result.map((e) => e.id)).toEqual(['1']);
-  });
-});
-
-describe('parseEventsQuery', () => {
-  it('reads month and bracket-style params', () => {
-    const url = new URL('https://example.com/api/pco/events?month=2026-03&where[starts_at][gte]=a');
-    expect(parseEventsQuery(url).month).toBe('2026-03');
-    expect(parseEventsQuery(url).startsAtGte).toBe('a');
   });
 });

@@ -1,3 +1,4 @@
+import { isInstantInChicagoMonth, parseMonthKey } from './chicago-calendar';
 import type {
   EventsQuery,
   NormalizedEventsPayload,
@@ -48,8 +49,14 @@ function relatedIds(
 ): readonly { type: string; id: string }[] {
   const rel = instance.relationships?.[relName]?.data;
   if (!rel) return [];
-  if (Array.isArray(rel)) return rel;
-  return [rel];
+  if (Array.isArray(rel)) {
+    return rel.map((item) => ({ type: item.type, id: item.id }));
+  }
+  if (typeof rel === 'object' && rel !== null && 'type' in rel && 'id' in rel) {
+    const link = rel as { type: string; id: string };
+    return [{ type: link.type, id: link.id }];
+  }
+  return [];
 }
 
 function isPublicChurchCenterEvent(event: PcoJsonApiResource | undefined): boolean {
@@ -129,20 +136,27 @@ function stripToAllowlist(event: NormalizedPcoEvent): NormalizedPcoEvent {
   return event;
 }
 
-/** Ensures serialized JSON contains only allowlisted keys (used in tests). */
-export function assertAllowlistedPayload(payload: NormalizedEventsPayload): void {
+/** Runtime guard: only allowlisted top-level keys (no content-regex — public copy may mention “email”, etc.). */
+export function assertAllowlistedKeys(payload: NormalizedEventsPayload): void {
   for (const ev of payload.events) {
     for (const key of Object.keys(ev as unknown as Record<string, unknown>)) {
       if (!ALLOWLISTED_RESPONSE_KEYS.has(key)) {
         throw new Error(`Disallowed field in response: ${key}`);
       }
     }
-    const serialized = JSON.stringify(ev);
-    if (
-      /owner|email|phone|owner_notes|contact_phone/i.test(serialized)
-    ) {
-      throw new Error('PII-like content leaked into normalized event');
-    }
+  }
+}
+
+/** Test-only: fixture-derived payloads must not contain raw PCO PII field values. */
+export function assertFixturePayloadHasNoRawPii(payload: NormalizedEventsPayload): void {
+  assertAllowlistedKeys(payload);
+  const serialized = JSON.stringify(payload);
+  expectNoRawPiiInSerialized(serialized);
+}
+
+export function expectNoRawPiiInSerialized(serialized: string): void {
+  if (/owner-secret|private@example\.com|555-0100|owner_notes|contact_phone/i.test(serialized)) {
+    throw new Error('Raw PCO PII field values leaked into normalized payload');
   }
 }
 
@@ -150,15 +164,17 @@ export function filterByQueryRange(
   events: readonly NormalizedPcoEvent[],
   query: EventsQuery,
 ): NormalizedPcoEvent[] {
-  let from = query.startsAtGte;
-  let to = query.startsAtLte;
-
-  if (query.month && /^\d{4}-\d{2}$/.test(query.month)) {
-    const [y, m] = query.month.split('-').map(Number);
-    from = new Date(Date.UTC(y, m - 1, 1)).toISOString();
-    to = new Date(Date.UTC(y, m, 0, 23, 59, 59, 999)).toISOString();
+  if (query.month) {
+    const parsed = parseMonthKey(query.month);
+    if (parsed) {
+      return events.filter((ev) =>
+        isInstantInChicagoMonth(ev.startsAt, parsed.year, parsed.month),
+      );
+    }
   }
 
+  const from = query.startsAtGte;
+  const to = query.startsAtLte;
   if (!from && !to) return [...events];
 
   return events.filter((ev) => {
@@ -166,12 +182,4 @@ export function filterByQueryRange(
     if (to && ev.startsAt > to) return false;
     return true;
   });
-}
-
-export function parseEventsQuery(url: URL): EventsQuery {
-  return {
-    month: url.searchParams.get('month'),
-    startsAtGte: url.searchParams.get('starts_at_gte') ?? url.searchParams.get('where[starts_at][gte]'),
-    startsAtLte: url.searchParams.get('starts_at_lte') ?? url.searchParams.get('where[starts_at][lte]'),
-  };
 }

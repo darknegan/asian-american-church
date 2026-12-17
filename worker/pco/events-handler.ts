@@ -1,10 +1,13 @@
 import type { Env } from '../env';
-import { cacheKeyForRequest, readCachedJson, storeCachedJson } from './cache';
+import { cacheKeyForCanonicalUrl, readCachedJson, storeCachedJson } from './cache';
+import { assertAllowlistedKeys, normalizeEventInstancesDocument } from './normalize';
+import { jsonResponse } from './json-response';
 import {
-  normalizeEventInstancesDocument,
+  canonicalCacheUrl,
   parseEventsQuery,
-  assertAllowlistedPayload,
-} from './normalize';
+  resolvePcoRange,
+  validateEventsQuery,
+} from './query';
 import {
   fetchEventInstancesFromPco,
   PcoConfigError,
@@ -13,27 +16,6 @@ import {
   useMockPco,
 } from './pco-client';
 import type { NormalizedEventsPayload } from './types';
-
-function jsonResponse(body: unknown, init: ResponseInit = {}): Response {
-  const headers = new Headers(init.headers);
-  headers.set('Content-Type', 'application/json; charset=utf-8');
-  headers.set('X-Content-Type-Options', 'nosniff');
-  return new Response(JSON.stringify(body), { ...init, headers });
-}
-
-function resolvePcoRange(query: ReturnType<typeof parseEventsQuery>): {
-  startsAtGte: string | null;
-  startsAtLte: string | null;
-} {
-  if (query.month && /^\d{4}-\d{2}$/.test(query.month)) {
-    const [y, m] = query.month.split('-').map(Number);
-    return {
-      startsAtGte: new Date(Date.UTC(y, m - 1, 1)).toISOString(),
-      startsAtLte: new Date(Date.UTC(y, m, 0, 23, 59, 59, 999)).toISOString(),
-    };
-  }
-  return { startsAtGte: query.startsAtGte, startsAtLte: query.startsAtLte };
-}
 
 export async function handleEventsRequest(
   request: Request,
@@ -44,10 +26,16 @@ export async function handleEventsRequest(
     return jsonResponse({ error: 'Method not allowed' }, { status: 405 });
   }
 
-  const query = parseEventsQuery(new URL(request.url));
+  const rawQuery = parseEventsQuery(new URL(request.url));
+  const validated = validateEventsQuery(rawQuery);
+  if (!validated.ok) {
+    return jsonResponse({ error: validated.error }, { status: 400 });
+  }
+  const query = validated.query;
+
   const useCache = !useMockPco(env);
-  const cache = caches.default;
-  const cacheKey = cacheKeyForRequest(request);
+  const cache = (caches as CacheStorage & { readonly default: Cache }).default;
+  const cacheKey = cacheKeyForCanonicalUrl(canonicalCacheUrl(request.url, query));
 
   if (useCache) {
     const cached = await readCachedJson(cache, cacheKey);
@@ -60,7 +48,7 @@ export async function handleEventsRequest(
     const range = resolvePcoRange(query);
     const doc = await fetchEventInstancesFromPco(env, range);
     const payload: NormalizedEventsPayload = normalizeEventInstancesDocument(doc, query);
-    assertAllowlistedPayload(payload);
+    assertAllowlistedKeys(payload);
 
     const fresh = jsonResponse(payload, { status: 200 });
     if (!useCache) {

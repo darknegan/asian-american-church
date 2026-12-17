@@ -34,7 +34,7 @@ Production secrets (set in the Cloudflare dashboard, not in git):
 
 ### Church Center “Request an Event” (Option A)
 
-Edit `CHURCH_CENTER_EVENT_REQUEST_URL` in `src/app/shared/church-center.urls.ts`. When Drake shares the public Church Center form URL, paste it there. Append `?open-in-church-center-modal=true` to test the modal once the real link is available. While the constant is empty, `/events` shows inline copy instead of the external button.
+Edit `CHURCH_CENTER_EVENT_REQUEST_URL` in `src/app/shared/church-center.urls.ts`. When Drake shares the public Church Center form URL, paste it there. Append `?open-in-church-center-modal=true` to test the modal once the real link is available. While the constant is empty, `/events` simply omits the “Request an Event” button.
 
 ## Code scaffolding
 

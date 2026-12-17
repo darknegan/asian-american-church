@@ -85,7 +85,7 @@
             @if (rsvpHref(feat); as href) {
               <a
                 [href]="href"
-                class="gcc-btn gcc-btn--navy"
+                class="gcc-btn gcc-btn--white"
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -129,7 +129,7 @@
 
   <section class="timeline" aria-label="Event timeline">
     <div class="gcc-container">
-      @if (isLoading()) {
+      @if (isLoading() && !loadError()) {
         <p class="timeline__empty">Loading the calendar…</p>
       }
 

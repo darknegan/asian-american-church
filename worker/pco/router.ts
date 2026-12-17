@@ -1,5 +1,6 @@
 import type { Env } from '../env';
 import { handleEventsRequest } from './events-handler';
+import { jsonResponse } from './json-response';
 
 export async function handlePcoApi(
   request: Request,
@@ -8,23 +9,17 @@ export async function handlePcoApi(
 ): Promise<Response> {
   const { pathname } = new URL(request.url);
   const segments = pathname.split('/').filter(Boolean);
-  // /api/pco/:type
+
+  if (segments.length !== 3 || segments[0] !== 'api' || segments[1] !== 'pco') {
+    return jsonResponse({ error: 'Not found' }, { status: 404 });
+  }
+
   const type = segments[2];
 
   switch (type) {
     case 'events':
       return handleEventsRequest(request, env, ctx);
     default:
-      return jsonError('Not found', 404);
+      return jsonResponse({ error: 'Not found' }, { status: 404 });
   }
-}
-
-function jsonError(message: string, status: number): Response {
-  return new Response(JSON.stringify({ error: message }), {
-    status,
-    headers: {
-      'Content-Type': 'application/json; charset=utf-8',
-      'X-Content-Type-Options': 'nosniff',
-    },
-  });
 }

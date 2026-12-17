@@ -1,10 +1,8 @@
 const CACHE_TTL_SECONDS = 300;
 const STALE_WHILE_REVALIDATE_SECONDS = 600;
 
-export function cacheKeyForRequest(request: Request): Request {
-  const url = new URL(request.url);
-  url.searchParams.sort();
-  return new Request(url.toString(), { method: 'GET' });
+export function cacheKeyForCanonicalUrl(url: string): Request {
+  return new Request(url, { method: 'GET' });
 }
 
 export async function readCachedJson(

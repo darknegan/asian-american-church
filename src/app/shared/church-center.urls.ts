@@ -8,7 +8,7 @@ export const CHURCH_CENTER_LOGIN_URL =
 /**
  * Public Church Center URL for the “Request an Event” form.
  * Set this when Drake shares the live form URL (optional `?open-in-church-center-modal=true` for modal testing).
- * When empty, the /events page hides the external CTA and shows inline guidance instead.
+ * When empty, the /events page hides the external “Request an Event” button (no broken link).
  */
 export const CHURCH_CENTER_EVENT_REQUEST_URL = '' as const;
 

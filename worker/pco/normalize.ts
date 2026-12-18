@@ -1,0 +1,185 @@
+import { isInstantInChicagoMonth, parseMonthKey } from './chicago-calendar';
+import type {
+  EventsQuery,
+  NormalizedEventsPayload,
+  NormalizedPcoEvent,
+  PcoJsonApiDocument,
+  PcoJsonApiResource,
+} from './types';
+
+const ALLOWLISTED_RESPONSE_KEYS = new Set([
+  'id',
+  'eventId',
+  'title',
+  'summary',
+  'description',
+  'location',
+  'imageUrl',
+  'kind',
+  'startsAt',
+  'endsAt',
+  'featured',
+  'registrationUrl',
+  'churchCenterUrl',
+  'tagNames',
+]);
+
+function asString(value: unknown): string | null {
+  return typeof value === 'string' && value.length > 0 ? value : null;
+}
+
+function asBool(value: unknown): boolean {
+  return value === true;
+}
+
+function indexIncluded(
+  included: readonly PcoJsonApiResource[] | undefined,
+): Map<string, PcoJsonApiResource> {
+  const map = new Map<string, PcoJsonApiResource>();
+  if (!included) return map;
+  for (const item of included) {
+    map.set(`${item.type}:${item.id}`, item);
+  }
+  return map;
+}
+
+function relatedIds(
+  instance: PcoJsonApiResource,
+  relName: string,
+): readonly { type: string; id: string }[] {
+  const rel = instance.relationships?.[relName]?.data;
+  if (!rel) return [];
+  if (Array.isArray(rel)) {
+    return rel.map((item) => ({ type: item.type, id: item.id }));
+  }
+  if (typeof rel === 'object' && rel !== null && 'type' in rel && 'id' in rel) {
+    const link = rel as { type: string; id: string };
+    return [{ type: link.type, id: link.id }];
+  }
+  return [];
+}
+
+function isPublicChurchCenterEvent(event: PcoJsonApiResource | undefined): boolean {
+  if (!event || event.type !== 'Event') return false;
+  const attrs = event.attributes ?? {};
+  return asBool(attrs['visible_in_church_center']) && attrs['link_only'] !== true;
+}
+
+export function normalizeEventInstancesDocument(
+  doc: PcoJsonApiDocument,
+  query: EventsQuery,
+): NormalizedEventsPayload {
+  const included = indexIncluded(doc.included);
+  const rows = Array.isArray(doc.data) ? doc.data : doc.data ? [doc.data] : [];
+
+  const events: NormalizedPcoEvent[] = [];
+
+  for (const instance of rows) {
+    if (instance.type !== 'EventInstance') continue;
+
+    const eventRef = relatedIds(instance, 'event')[0];
+    const event = eventRef ? included.get(`${eventRef.type}:${eventRef.id}`) : undefined;
+    if (!isPublicChurchCenterEvent(event)) continue;
+
+    const instAttrs = instance.attributes ?? {};
+    const eventAttrs = event?.attributes ?? {};
+
+    const tagNames: string[] = [];
+    for (const tagRef of relatedIds(instance, 'tags')) {
+      const tag = included.get(`${tagRef.type}:${tagRef.id}`);
+      const name = asString(tag?.attributes?.['name']);
+      if (name) tagNames.push(name);
+    }
+
+    const normalized: NormalizedPcoEvent = {
+      id: instance.id,
+      eventId: eventRef?.id ?? instance.id,
+      title: asString(eventAttrs['title']) ?? 'Untitled event',
+      summary: asString(eventAttrs['summary']),
+      description: asString(instAttrs['description']),
+      location: asString(instAttrs['location']),
+      imageUrl: asString(instAttrs['image_url']),
+      kind: asString(instAttrs['kind']),
+      startsAt: asString(instAttrs['starts_at']) ?? '',
+      endsAt: asString(instAttrs['ends_at']) ?? '',
+      featured: asBool(eventAttrs['featured']),
+      registrationUrl: asString(eventAttrs['registration_url']),
+      churchCenterUrl: asString(eventAttrs['church_center_url']),
+      tagNames,
+    };
+
+    if (!normalized.startsAt) continue;
+    events.push(normalized);
+  }
+
+  events.sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+
+  const rangeFiltered = filterByQueryRange(events, query);
+
+  return {
+    events: rangeFiltered.map(stripToAllowlist),
+    meta: {
+      from: query.startsAtGte,
+      to: query.startsAtLte,
+      month: query.month,
+    },
+  };
+}
+
+function stripToAllowlist(event: NormalizedPcoEvent): NormalizedPcoEvent {
+  const raw = event as unknown as Record<string, unknown>;
+  for (const key of Object.keys(raw)) {
+    if (!ALLOWLISTED_RESPONSE_KEYS.has(key)) {
+      delete raw[key];
+    }
+  }
+  return event;
+}
+
+/** Runtime guard: only allowlisted top-level keys (no content-regex — public copy may mention “email”, etc.). */
+export function assertAllowlistedKeys(payload: NormalizedEventsPayload): void {
+  for (const ev of payload.events) {
+    for (const key of Object.keys(ev as unknown as Record<string, unknown>)) {
+      if (!ALLOWLISTED_RESPONSE_KEYS.has(key)) {
+        throw new Error(`Disallowed field in response: ${key}`);
+      }
+    }
+  }
+}
+
+/** Test-only: fixture-derived payloads must not contain raw PCO PII field values. */
+export function assertFixturePayloadHasNoRawPii(payload: NormalizedEventsPayload): void {
+  assertAllowlistedKeys(payload);
+  const serialized = JSON.stringify(payload);
+  expectNoRawPiiInSerialized(serialized);
+}
+
+export function expectNoRawPiiInSerialized(serialized: string): void {
+  if (/owner-secret|private@example\.com|555-0100|owner_notes|contact_phone/i.test(serialized)) {
+    throw new Error('Raw PCO PII field values leaked into normalized payload');
+  }
+}
+
+export function filterByQueryRange(
+  events: readonly NormalizedPcoEvent[],
+  query: EventsQuery,
+): NormalizedPcoEvent[] {
+  if (query.month) {
+    const parsed = parseMonthKey(query.month);
+    if (parsed) {
+      return events.filter((ev) =>
+        isInstantInChicagoMonth(ev.startsAt, parsed.year, parsed.month),
+      );
+    }
+  }
+
+  const from = query.startsAtGte;
+  const to = query.startsAtLte;
+  if (!from && !to) return [...events];
+
+  return events.filter((ev) => {
+    if (from && ev.startsAt < from) return false;
+    if (to && ev.startsAt > to) return false;
+    return true;
+  });
+}

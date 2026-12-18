@@ -7,6 +7,7 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
+    "test:worker": "vitest run",
     "deploy": "npm run build && wrangler deploy",
     "preview": "npm run build && wrangler dev"
   },
@@ -27,6 +28,7 @@
     "tslib": "^2.3.0"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^4.20251217.0",
     "@angular/build": "^21.2.5",
     "@angular/cli": "^21.2.5",
     "@angular/compiler-cli": "^21.2.0",

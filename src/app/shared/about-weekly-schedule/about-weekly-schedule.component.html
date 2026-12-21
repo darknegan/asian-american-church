@@ -1,0 +1,19 @@
+<section class="weekly-schedule" aria-labelledby="weekly-schedule-heading">
+  <div class="gcc-container weekly-schedule__inner">
+    <h2 id="weekly-schedule-heading" class="gcc-section-title weekly-schedule__title">
+      weekly schedule
+    </h2>
+    <ul class="weekly-schedule__grid" role="list">
+      @for (card of cards; track card.title) {
+        <li class="weekly-schedule__card">
+          <p class="weekly-schedule__day">{{ card.dayLabel }}</p>
+          <h3 class="weekly-schedule__event">{{ card.title }}</h3>
+          <p class="weekly-schedule__time">{{ card.time }}</p>
+          @if (card.note) {
+            <p class="weekly-schedule__note">{{ card.note }}</p>
+          }
+        </li>
+      }
+    </ul>
+  </div>
+</section>

@@ -85,6 +85,16 @@
   color: rgb(255 255 255 / 0.9);
   font-size: 16px;
   font-weight: 300;
+  line-height: 1.45;
+  max-width: 36rem;
+}
+
+@media (max-width: 389px) {
+  .hero__sub {
+    font-size: 14px;
+    line-height: 1.4;
+    max-width: 100%;
+  }
 }
 
 .hero__actions {

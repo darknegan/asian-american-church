@@ -14,45 +14,33 @@
 }
 
 .hero__frame {
-  position: relative;
   max-width: calc(var(--gcc-page-max) + 8rem);
   font-family: var(--gcc-font-body);
   margin-inline: auto;
+  overflow: hidden;
 }
 
 .hero__media {
   position: relative;
-  min-height: clamp(320px, 48vw, 520px);
   background: #2e3a4a;
-  overflow: hidden;
 }
 
 .hero__media--photo {
   display: block;
   width: 100%;
-  height: clamp(320px, 48vw, 520px);
-  object-fit: cover;
-  object-position: center 38%;
+  height: auto;
+  aspect-ratio: 2000 / 1221;
+  object-fit: contain;
+  object-position: center;
+  background: var(--gcc-footer);
 }
 
-.hero__frame::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(
-    180deg,
-    rgb(0 0 0 / 0.08) 0%,
-    rgb(0 0 0 / 0.15) 45%,
-    rgb(0 0 0 / 0.55) 100%
-  );
-  z-index: 1;
+.hero__panel {
+  background: var(--gcc-footer);
+  padding: clamp(1.75rem, 4vw, 2.75rem) 0 clamp(2rem, 4vw, 2.5rem);
 }
 
 .hero__content {
-  position: absolute;
-  inset: auto 0 clamp(2.5rem, 5vw, 4rem);
-  z-index: 2;
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -90,7 +78,7 @@
 }
 
 .hero__sub {
-  color: rgb(255 255 255 / 0.9);
+  color: rgb(255 255 255 / 0.92);
   font-size: 16px;
   font-weight: 300;
   line-height: 1.45;
@@ -110,24 +98,12 @@
   flex-wrap: wrap;
   gap: 0.75rem;
   margin-top: 0.5rem;
-  transform: translateY(50%);
 }
 
-// Below 390px, side-by-side buttons need tighter sizing; wrapping doubles action
-// height and translateY(50%) pushes the second row outside the dark panel.
 @media (max-width: 389px) {
-  .hero__media {
-    min-height: clamp(360px, 112vw, 400px);
-  }
-
-  .hero__content {
-    inset: auto 0 clamp(1.5rem, 5vw, 2.25rem);
-  }
-
   .hero__actions {
     flex-wrap: nowrap;
     width: 100%;
-    transform: none;
   }
 
   .hero__actions .gcc-btn {
@@ -191,23 +167,22 @@
 }
 
 .split__media {
-  min-height: clamp(240px, 32vw, 360px);
   border-radius: 0;
 }
 
 .split__media--photo {
   display: block;
   width: 100%;
-  min-height: clamp(240px, 32vw, 360px);
+  height: auto;
   object-fit: cover;
 }
 
 .split__media--mission {
-  object-position: center 22%;
+  aspect-ratio: 4 / 3;
 }
 
 .split__media--vision {
-  object-position: center 40%;
+  aspect-ratio: 3 / 2;
 }
 
 .gather {

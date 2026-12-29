@@ -26,10 +26,8 @@ export class HomeComponent {
 
   readonly homeHeroAlt =
     'Gospel Community Church members of many ages smiling together in the worship space.';
-  readonly missionAlt =
-    'Pastor Robert Yang preaching at a lectern in front of a screen titled Worship in Preaching.';
-  readonly visionAlt =
-    'A small group of adults and students talking around an outdoor table with a Bible and notes.';
+  readonly missionAlt = 'Robert Yang preaching at a lectern.';
+  readonly visionAlt = 'A small group talking around an outdoor table with books and notes.';
 
   readonly gatherCards: readonly GatherCard[] = [
     { title: 'sunday worship', body: '[Sunday worship — time pending]' },

@@ -1,7 +1,14 @@
 <article class="home">
   <section class="hero" aria-labelledby="hero-heading">
     <div class="hero__frame">
-      <div class="hero__media" role="img" aria-label="Church worship photo placeholder"></div>
+      <img
+        class="hero__media hero__media--photo"
+        [ngSrc]="images.interimHomeHero"
+        width="3200"
+        height="1400"
+        priority
+        [alt]="homeHeroAlt"
+      />
       <div class="hero__content gcc-container">
         <h1 id="hero-heading" class="hero__title">
           <span class="hero__title-desktop">
@@ -35,13 +42,25 @@
         </p>
         <a routerLink="/about" class="gcc-btn gcc-btn--navy">ABOUT GCC</a>
       </div>
-      <div class="split__media gcc-photo-placeholder" data-label="PHOTO" role="img" aria-label="Mission section photo placeholder"></div>
+      <img
+        class="split__media split__media--photo split__media--mission"
+        [ngSrc]="images.interimMission"
+        width="1920"
+        height="1440"
+        [alt]="missionAlt"
+      />
     </div>
   </section>
 
   <section class="split split--band" aria-labelledby="vision-heading">
     <div class="gcc-container split__grid split__grid--reverse">
-      <div class="split__media gcc-photo-placeholder" data-label="PHOTO" role="img" aria-label="Vision section photo placeholder"></div>
+      <img
+        class="split__media split__media--photo split__media--vision"
+        [ngSrc]="images.interimVision"
+        width="1920"
+        height="1440"
+        [alt]="visionAlt"
+      />
       <div class="split__copy">
         <h2 id="vision-heading" class="gcc-section-title">our vision</h2>
         <p class="split__body">

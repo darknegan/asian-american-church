@@ -1,5 +1,9 @@
 /** Public folder paths for photography in `public/assets`. */
 export const CHURCH_IMAGES = {
+  /** Interim home-page preview photography (draft PR only). */
+  interimHomeHero: '/assets/interim-home-hero.webp',
+  interimMission: '/assets/interim-mission.webp',
+  interimVision: '/assets/interim-vision.webp',
   hero: '/assets/00-16.webp',
   welcome: '/assets/00-4.webp',
   comeSee: '/assets/Z52_1264.webp',

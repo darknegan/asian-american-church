@@ -145,6 +145,14 @@
 
   @media (max-width: 820px) {
     grid-template-columns: 1fr;
+
+    .split__media--photo {
+      order: 1;
+    }
+
+    .split__copy {
+      order: 2;
+    }
   }
 }
 

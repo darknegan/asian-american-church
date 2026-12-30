@@ -1,4 +1,5 @@
 import { isInstantInChicagoMonth, parseMonthKey } from './chicago-calendar';
+import { plainTextFromMaybeHtml } from './html-to-plain-text';
 import type {
   EventsQuery,
   NormalizedEventsPayload,
@@ -65,6 +66,79 @@ function isPublicChurchCenterEvent(event: PcoJsonApiResource | undefined): boole
   return asBool(attrs['visible_in_church_center']) && attrs['link_only'] !== true;
 }
 
+function resolveTitle(
+  instAttrs: Record<string, unknown>,
+  eventAttrs: Record<string, unknown>,
+): string {
+  return (
+    asString(instAttrs['name']) ??
+    asString(eventAttrs['name']) ??
+    asString(eventAttrs['title']) ??
+    'Untitled event'
+  );
+}
+
+function resolveChurchCenterUrl(
+  instAttrs: Record<string, unknown>,
+  eventAttrs: Record<string, unknown>,
+): string | null {
+  return asString(instAttrs['church_center_url']) ?? asString(eventAttrs['church_center_url']);
+}
+
+function resolveDescription(
+  instAttrs: Record<string, unknown>,
+  eventAttrs: Record<string, unknown>,
+): string | null {
+  return asString(eventAttrs['description']) ?? asString(instAttrs['description']);
+}
+
+function resolveImageUrl(
+  instAttrs: Record<string, unknown>,
+  eventAttrs: Record<string, unknown>,
+): string | null {
+  return asString(eventAttrs['image_url']) ?? asString(instAttrs['image_url']);
+}
+
+function resolveKind(
+  instAttrs: Record<string, unknown>,
+  eventAttrs: Record<string, unknown>,
+): string | null {
+  return asString(instAttrs['kind']) ?? asString(eventAttrs['kind']);
+}
+
+function asPlainTextField(value: string | null): string | null {
+  if (value === null) {
+    return null;
+  }
+  return plainTextFromMaybeHtml(value);
+}
+
+function collectTagNames(
+  instance: PcoJsonApiResource,
+  event: PcoJsonApiResource | undefined,
+  included: Map<string, PcoJsonApiResource>,
+): string[] {
+  const seen = new Set<string>();
+  const tagNames: string[] = [];
+
+  const addFromResource = (resource: PcoJsonApiResource | undefined): void => {
+    if (!resource) return;
+    for (const tagRef of relatedIds(resource, 'tags')) {
+      const tag = included.get(`${tagRef.type}:${tagRef.id}`);
+      const name = asString(tag?.attributes?.['name']);
+      if (name && !seen.has(name)) {
+        seen.add(name);
+        tagNames.push(name);
+      }
+    }
+  };
+
+  addFromResource(instance);
+  addFromResource(event);
+
+  return tagNames;
+}
+
 export function normalizeEventInstancesDocument(
   doc: PcoJsonApiDocument,
   query: EventsQuery,
@@ -84,27 +158,22 @@ export function normalizeEventInstancesDocument(
     const instAttrs = instance.attributes ?? {};
     const eventAttrs = event?.attributes ?? {};
 
-    const tagNames: string[] = [];
-    for (const tagRef of relatedIds(instance, 'tags')) {
-      const tag = included.get(`${tagRef.type}:${tagRef.id}`);
-      const name = asString(tag?.attributes?.['name']);
-      if (name) tagNames.push(name);
-    }
+    const tagNames = collectTagNames(instance, event, included);
 
     const normalized: NormalizedPcoEvent = {
       id: instance.id,
       eventId: eventRef?.id ?? instance.id,
-      title: asString(eventAttrs['title']) ?? 'Untitled event',
-      summary: asString(eventAttrs['summary']),
-      description: asString(instAttrs['description']),
+      title: resolveTitle(instAttrs, eventAttrs),
+      summary: asPlainTextField(asString(eventAttrs['summary'])),
+      description: asPlainTextField(resolveDescription(instAttrs, eventAttrs)),
       location: asString(instAttrs['location']),
-      imageUrl: asString(instAttrs['image_url']),
-      kind: asString(instAttrs['kind']),
+      imageUrl: resolveImageUrl(instAttrs, eventAttrs),
+      kind: resolveKind(instAttrs, eventAttrs),
       startsAt: asString(instAttrs['starts_at']) ?? '',
       endsAt: asString(instAttrs['ends_at']) ?? '',
       featured: asBool(eventAttrs['featured']),
       registrationUrl: asString(eventAttrs['registration_url']),
-      churchCenterUrl: asString(eventAttrs['church_center_url']),
+      churchCenterUrl: resolveChurchCenterUrl(instAttrs, eventAttrs),
       tagNames,
     };
 

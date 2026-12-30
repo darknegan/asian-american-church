@@ -1,0 +1,89 @@
+{
+  "data": [
+    {
+      "type": "EventInstance",
+      "id": "inst-a",
+      "attributes": {
+        "starts_at": "2027-01-03T16:00:00Z",
+        "ends_at": "2027-01-03T17:30:00Z",
+        "description": "Morning worship service.",
+        "image_url": null,
+        "kind": "Event",
+        "location": "Sanctuary"
+      }
+    },
+    {
+      "type": "EventInstance",
+      "id": "inst-b",
+      "attributes": {
+        "starts_at": "2027-01-31T20:00:00Z",
+        "ends_at": "2027-01-31T21:00:00Z",
+        "description": "Interest meeting for summer mission.",
+        "image_url": null,
+        "kind": "Event",
+        "location": "Room 12"
+      }
+    },
+    {
+      "type": "EventInstance",
+      "id": "inst-hidden",
+      "attributes": {
+        "starts_at": "2027-02-01T01:00:00Z",
+        "ends_at": "2027-02-01T02:00:00Z",
+        "description": "Internal only.",
+        "image_url": null,
+        "kind": "Event",
+        "location": "Office"
+      }
+    }
+  ],
+  "included": [
+    {
+      "type": "Event",
+      "id": "evt-public-a",
+      "attributes": {
+        "title": "Church Service",
+        "summary": "Weekly gathering",
+        "visible_in_church_center": true,
+        "link_only": false,
+        "featured": false,
+        "registration_url": null,
+        "church_center_url": "https://example.churchcenter.com/calendar/event/evt-public-a"
+      }
+    },
+    {
+      "type": "Event",
+      "id": "evt-public-b",
+      "attributes": {
+        "title": "Mission Trip Interest Meeting",
+        "summary": "Missions",
+        "visible_in_church_center": true,
+        "link_only": false,
+        "featured": false,
+        "registration_url": null,
+        "church_center_url": "https://example.churchcenter.com/calendar/event/evt-public-b"
+      }
+    },
+    {
+      "type": "Event",
+      "id": "evt-hidden",
+      "attributes": {
+        "title": "Staff planning",
+        "summary": null,
+        "visible_in_church_center": false,
+        "link_only": true,
+        "featured": false,
+        "registration_url": null,
+        "church_center_url": null
+      }
+    },
+    {
+      "type": "EventTime",
+      "id": "time-1",
+      "attributes": {
+        "starts_at": "2027-01-03T16:00:00Z",
+        "ends_at": "2027-01-03T17:30:00Z"
+      }
+    }
+  ]
+}

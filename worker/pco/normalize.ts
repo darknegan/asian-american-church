@@ -1,4 +1,5 @@
 import { isInstantInChicagoMonth, parseMonthKey } from './chicago-calendar';
+import { plainTextFromMaybeHtml } from './html-to-plain-text';
 import type {
   EventsQuery,
   NormalizedEventsPayload,
@@ -105,6 +106,13 @@ function resolveKind(
   return asString(instAttrs['kind']) ?? asString(eventAttrs['kind']);
 }
 
+function asPlainTextField(value: string | null): string | null {
+  if (value === null) {
+    return null;
+  }
+  return plainTextFromMaybeHtml(value);
+}
+
 function collectTagNames(
   instance: PcoJsonApiResource,
   event: PcoJsonApiResource | undefined,
@@ -156,8 +164,8 @@ export function normalizeEventInstancesDocument(
       id: instance.id,
       eventId: eventRef?.id ?? instance.id,
       title: resolveTitle(instAttrs, eventAttrs),
-      summary: asString(eventAttrs['summary']),
-      description: resolveDescription(instAttrs, eventAttrs),
+      summary: asPlainTextField(asString(eventAttrs['summary'])),
+      description: asPlainTextField(resolveDescription(instAttrs, eventAttrs)),
       location: asString(instAttrs['location']),
       imageUrl: resolveImageUrl(instAttrs, eventAttrs),
       kind: resolveKind(instAttrs, eventAttrs),

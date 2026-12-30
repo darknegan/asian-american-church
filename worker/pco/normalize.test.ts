@@ -124,9 +124,7 @@ describe('normalizeEventInstancesDocument — documented PCO attribute names', (
     expect(payload.events[0]?.churchCenterUrl).toBe(
       'https://example.churchcenter.com/calendar/event-instance/live-inst-1',
     );
-    expect(payload.events[0]?.description).toBe(
-      '<p>Communion and congregational singing.</p>',
-    );
+    expect(payload.events[0]?.description).toBe('Communion and congregational singing.');
     expect(payload.events[0]?.imageUrl).toBe('https://cdn.example.com/events/worship.jpg');
     expect(payload.events[0]?.summary).toBe('Weekly worship');
     expect(payload.events[0]?.kind).toBeNull();

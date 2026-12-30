@@ -183,6 +183,7 @@
   font-weight: 300;
   line-height: 24px;
   opacity: 0.9;
+  white-space: pre-line;
 }
 
 .featured__actions {
@@ -369,6 +370,7 @@
   font-size: 14px;
   font-weight: 300;
   color: var(--gcc-gray);
+  white-space: pre-line;
 }
 
 .event-card__btn {

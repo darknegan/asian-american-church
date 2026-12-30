@@ -21,6 +21,7 @@ describe('buildPcoUrl', () => {
       buildPcoUrl({ startsAtGte: '2027-01-01T00:00:00Z', startsAtLte: null }),
     );
     expect(url.searchParams.get('include')).toContain('event.tags');
+    expect(url.searchParams.get('include')).toContain('event.calendar');
     expect(url.searchParams.has('fields[Event]')).toBe(false);
     expect(url.searchParams.get('filter')).toBe(
       'future,not_canceled,event_request_approved',

@@ -18,9 +18,11 @@ import { rsvpUrl } from './events.mapper';
 import {
   CategoryFilter,
   ChurchEvent,
+  EVENT_CATEGORIES,
   EventCategory,
   EventGroup,
   FeaturedEvent,
+  categoryTagSlug,
 } from './events.models';
 import { EventsService } from './events.service';
 
@@ -78,13 +80,9 @@ export class EventsComponent {
   readonly activeFilter = signal<FilterId>('all');
 
   readonly filters = computed<readonly CategoryFilter[]>(() => {
-    const counts: Record<EventCategory, number> = {
-      Worship: 0,
-      Family: 0,
-      Outreach: 0,
-      Formation: 0,
-      Youth: 0,
-    };
+    const counts = Object.fromEntries(
+      EVENT_CATEGORIES.map((id) => [id, 0]),
+    ) as Record<EventCategory, number>;
     let total = 0;
     for (const ev of this.allEvents()) {
       counts[ev.category] += 1;
@@ -92,11 +90,11 @@ export class EventsComponent {
     }
     return [
       { id: 'all', label: 'All events', count: total },
-      { id: 'Worship', label: 'Worship', count: counts.Worship },
-      { id: 'Family', label: 'Family', count: counts.Family },
-      { id: 'Outreach', label: 'Outreach', count: counts.Outreach },
-      { id: 'Formation', label: 'Formation', count: counts.Formation },
-      { id: 'Youth', label: 'Youth', count: counts.Youth },
+      ...EVENT_CATEGORIES.map((id) => ({
+        id,
+        label: id,
+        count: counts[id],
+      })),
     ] as const;
   });
 
@@ -141,7 +139,7 @@ export class EventsComponent {
   }
 
   categoryTagClass(category: EventCategory): string {
-    return `tag tag--${category.toLowerCase()}`;
+    return `tag tag--${categoryTagSlug(category)}`;
   }
 
   isRemoteImage(src: string): boolean {

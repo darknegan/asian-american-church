@@ -14,6 +14,7 @@ export interface NormalizedPcoEvent {
   readonly registrationUrl: string | null;
   readonly churchCenterUrl: string | null;
   readonly tagNames: readonly string[];
+  readonly category: string;
 }
 
 export interface NormalizedEventsPayload {

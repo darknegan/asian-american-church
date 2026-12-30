@@ -108,6 +108,111 @@ describe('normalizeEventInstancesDocument', () => {
     expect(featured?.title).toBe('Neighborhood clean-up & grill');
     expect(featured?.registrationUrl).toContain('churchcenter.com');
   });
+
+  it('maps category from parent Event calendar (ID-first) and keeps allowlist', () => {
+    const payload = normalizeEventInstancesDocument(doc, {
+      month: '2026-12',
+      startsAtGte: null,
+      startsAtLte: null,
+    });
+    expect(payload.events.find((e) => e.id === '1001')?.category).toBe('Equip Courses');
+    expect(payload.events.find((e) => e.id === '1002')?.category).toBe('Gospel Community Church');
+    expect(payload.events.find((e) => e.id === '1003')?.category).toBe('Gospel Community Church');
+    expect(payload.events.find((e) => e.id === '1004')?.category).toBe(
+      'FBC Rogers Collaboration',
+    );
+    expect(payload.events.find((e) => e.id === '1005')?.category).toBe("Men's Ministry");
+    expect(() => assertAllowlistedKeys(payload)).not.toThrow();
+    const serialized = JSON.stringify(payload);
+    expect(serialized).not.toMatch(/"115060"|"223431"|"196795"|owner_name|fixture-only/);
+    expect(serialized).not.toMatch(/fixture owner/);
+  });
+});
+
+describe('normalizeEventInstancesDocument — calendar category edge cases', () => {
+  function minimalDoc(
+    calendarId: string | undefined,
+    calendarName: string | null,
+    eventCalendarIdOverride?: string,
+  ): PcoJsonApiDocument {
+    const calId = eventCalendarIdOverride ?? calendarId ?? 'cal-x';
+    return {
+      data: [
+        {
+          type: 'EventInstance',
+          id: 'edge-inst',
+          attributes: {
+            starts_at: '2026-12-20T16:00:00Z',
+            ends_at: '2026-12-20T17:00:00Z',
+            location: 'Hall',
+          },
+          relationships: {
+            event: { data: { type: 'Event', id: 'edge-ev' } },
+            tags: { data: [] },
+          },
+        },
+      ],
+      included: [
+        {
+          type: 'Event',
+          id: 'edge-ev',
+          attributes: {
+            title: 'Edge case event',
+            visible_in_church_center: true,
+            link_only: false,
+            featured: false,
+          },
+          relationships: calendarId
+            ? { calendar: { data: { type: 'Calendar', id: calId } } }
+            : undefined,
+        },
+        ...(calendarName !== null
+          ? [
+              {
+                type: 'Calendar' as const,
+                id: calId,
+                attributes: {
+                  name: calendarName,
+                  description: 'secret calendar copy',
+                  color: '#000000',
+                },
+              },
+            ]
+          : []),
+      ],
+    };
+  }
+
+  it('uses name fallback when calendar ID differs but name matches a public category', () => {
+    const payload = normalizeEventInstancesDocument(
+      minimalDoc('brand-new-id', '  FBC Rogers Collaboration  ', 'brand-new-id'),
+      { month: null, startsAtGte: null, startsAtLte: null },
+    );
+    expect(payload.events[0]?.category).toBe('FBC Rogers Collaboration');
+  });
+
+  it('defaults missing calendar to Gospel Community Church', () => {
+    const payload = normalizeEventInstancesDocument(minimalDoc(undefined, null), {
+      month: null,
+      startsAtGte: null,
+      startsAtLte: null,
+    });
+    expect(payload.events[0]?.category).toBe('Gospel Community Church');
+  });
+
+  it('maps Women’s and Students ministry calendar IDs to their categories', () => {
+    const women = normalizeEventInstancesDocument(minimalDoc('196796', "Women's Ministry"), {
+      month: null,
+      startsAtGte: null,
+      startsAtLte: null,
+    });
+    expect(women.events[0]?.category).toBe("Women's Ministry");
+    const students = normalizeEventInstancesDocument(
+      minimalDoc('196797', 'Students/Kids Ministry'),
+      { month: null, startsAtGte: null, startsAtLte: null },
+    );
+    expect(students.events[0]?.category).toBe('Students/Kids Ministry');
+  });
 });
 
 describe('normalizeEventInstancesDocument — documented PCO attribute names', () => {
@@ -205,6 +310,7 @@ describe('filterByQueryRange', () => {
       registrationUrl: null,
       churchCenterUrl: null,
       tagNames: [],
+      category: 'Gospel Community Church',
     },
     {
       id: '2',
@@ -221,6 +327,7 @@ describe('filterByQueryRange', () => {
       registrationUrl: null,
       churchCenterUrl: null,
       tagNames: [],
+      category: 'Gospel Community Church',
     },
   ];
 

@@ -85,6 +85,7 @@ describe('America/Chicago month boundaries', () => {
       registrationUrl: null,
       churchCenterUrl: null,
       tagNames: [],
+      category: 'Gospel Community Church',
     };
     const may = filterByQueryRange([event], {
       month: '2025-05',

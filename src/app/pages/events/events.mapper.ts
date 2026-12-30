@@ -1,8 +1,13 @@
 import { CHURCH_IMAGES } from '../../shared/church-assets';
 
 import type { PcoEventDto, PcoEventsApiResponse } from './events-api.types';
-import { categoryFromPcoTags } from './events-tag-map';
-import type { ChurchEvent, EventGroup, FeaturedEvent } from './events.models';
+import {
+  type ChurchEvent,
+  type EventGroup,
+  type EventCategory,
+  type FeaturedEvent,
+  parseEventCategory,
+} from './events.models';
 
 /** Rogers, AR — Gospel Community Church */
 const DISPLAY_TIMEZONE = 'America/Chicago';
@@ -134,24 +139,26 @@ function formatTimeRange(startsAt: string, endsAt: string): string {
   return `${start} – ${end}`;
 }
 
-function fallbackImage(category: ChurchEvent['category']): string {
+function fallbackImage(category: EventCategory): string {
   switch (category) {
-    case 'Family':
-      return CHURCH_IMAGES.eventB;
-    case 'Youth':
-      return CHURCH_IMAGES.youth;
-    case 'Outreach':
-      return CHURCH_IMAGES.outreach;
-    case 'Formation':
+    case 'FBC Rogers Collaboration':
+      return CHURCH_IMAGES.communityA;
+    case 'Equip Courses':
       return CHURCH_IMAGES.gallery07;
-    case 'Worship':
+    case "Men's Ministry":
+      return CHURCH_IMAGES.prayer;
+    case "Women's Ministry":
+      return CHURCH_IMAGES.fellowship;
+    case 'Students/Kids Ministry':
+      return CHURCH_IMAGES.youth;
+    case 'Gospel Community Church':
     default:
       return CHURCH_IMAGES.worship;
   }
 }
 
 function mapEvent(dto: PcoEventDto): ChurchEvent {
-  const category = categoryFromPcoTags(dto.tagNames);
+  const category = parseEventCategory(dto.category);
   const starts = new Date(dto.startsAt);
   return {
     id: dto.id,

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import fixtureDoc from './fixtures/event-instances.json';
+import sparseNoRelationshipsFixture from './fixtures/event-instances-sparse-no-relationships.json';
+import withEventTagsFixture from './fixtures/event-instances-with-event-tags.json';
 import { isInstantInChicagoMonth } from './chicago-calendar';
 import {
   assertAllowlistedKeys,
@@ -104,6 +106,54 @@ describe('normalizeEventInstancesDocument', () => {
     const featured = payload.events.find((e) => e.featured);
     expect(featured?.title).toBe('Neighborhood clean-up & grill');
     expect(featured?.registrationUrl).toContain('churchcenter.com');
+  });
+});
+
+describe('normalizeEventInstancesDocument — sparse fieldset regression', () => {
+  it('drops every instance when EventInstance has no relationships (pre-fix PCO shape)', () => {
+    const sparseDoc = sparseNoRelationshipsFixture as PcoJsonApiDocument;
+    const payload = normalizeEventInstancesDocument(sparseDoc, {
+      month: null,
+      startsAtGte: null,
+      startsAtLte: null,
+    });
+    expect(payload.events).toEqual([]);
+  });
+});
+
+describe('normalizeEventInstancesDocument — merged event and instance tags', () => {
+  const taggedDoc = withEventTagsFixture as PcoJsonApiDocument;
+
+  it('normalizes public instances and merges tags from instance and parent Event', () => {
+    const payload = normalizeEventInstancesDocument(taggedDoc, {
+      month: null,
+      startsAtGte: null,
+      startsAtLte: null,
+    });
+    expect(payload.events.map((e) => e.id)).toEqual(['inst-worship', 'inst-class']);
+    const worship = payload.events.find((e) => e.id === 'inst-worship');
+    expect(worship?.tagNames).toEqual(['Sunday AM', 'Worship Gatherings']);
+    const formation = payload.events.find((e) => e.id === 'inst-class');
+    expect(formation?.tagNames).toEqual(['Formation / Classes']);
+  });
+
+  it('excludes link_only and not visible_in_church_center events', () => {
+    const payload = normalizeEventInstancesDocument(taggedDoc, {
+      month: null,
+      startsAtGte: null,
+      startsAtLte: null,
+    });
+    expect(payload.events.some((e) => e.title.includes('Hidden link'))).toBe(false);
+    expect(payload.events.some((e) => e.title.includes('Tuesday'))).toBe(false);
+  });
+
+  it('keeps allowlisted keys only on normalized events', () => {
+    const payload = normalizeEventInstancesDocument(taggedDoc, {
+      month: null,
+      startsAtGte: null,
+      startsAtLte: null,
+    });
+    expect(() => assertAllowlistedKeys(payload)).not.toThrow();
   });
 });
 

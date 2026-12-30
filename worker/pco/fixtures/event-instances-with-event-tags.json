@@ -1,0 +1,159 @@
+{
+  "data": [
+    {
+      "type": "EventInstance",
+      "id": "inst-worship",
+      "attributes": {
+        "starts_at": "2027-01-03T16:00:00Z",
+        "ends_at": "2027-01-03T17:30:00Z",
+        "description": "Morning worship.",
+        "image_url": null,
+        "kind": "Event",
+        "location": "Sanctuary"
+      },
+      "relationships": {
+        "event": { "data": { "type": "Event", "id": "evt-worship" } },
+        "tags": { "data": [{ "type": "Tag", "id": "tag-instance-only" }] }
+      }
+    },
+    {
+      "type": "EventInstance",
+      "id": "inst-class",
+      "attributes": {
+        "starts_at": "2027-01-04T00:30:00Z",
+        "ends_at": "2027-01-04T01:30:00Z",
+        "description": "Foundations cohort session.",
+        "image_url": null,
+        "kind": "Event",
+        "location": "Fellowship hall"
+      },
+      "relationships": {
+        "event": { "data": { "type": "Event", "id": "evt-class" } },
+        "tags": { "data": [] }
+      }
+    },
+    {
+      "type": "EventInstance",
+      "id": "inst-link-only",
+      "attributes": {
+        "starts_at": "2027-02-01T01:00:00Z",
+        "ends_at": "2027-02-01T02:00:00Z",
+        "description": "Link-only listing.",
+        "image_url": null,
+        "kind": "Event",
+        "location": "Online"
+      },
+      "relationships": {
+        "event": { "data": { "type": "Event", "id": "evt-link-only" } },
+        "tags": { "data": [] }
+      }
+    },
+    {
+      "type": "EventInstance",
+      "id": "inst-not-visible",
+      "attributes": {
+        "starts_at": "2027-02-02T01:00:00Z",
+        "ends_at": "2027-02-02T02:00:00Z",
+        "description": "Not on Church Center.",
+        "image_url": null,
+        "kind": "Event",
+        "location": "Office"
+      },
+      "relationships": {
+        "event": { "data": { "type": "Event", "id": "evt-not-visible" } },
+        "tags": { "data": [] }
+      }
+    }
+  ],
+  "included": [
+    {
+      "type": "Event",
+      "id": "evt-worship",
+      "attributes": {
+        "title": "Church Service",
+        "summary": "Worship",
+        "visible_in_church_center": true,
+        "link_only": false,
+        "featured": false,
+        "registration_url": null,
+        "church_center_url": "https://example.churchcenter.com/calendar/event/evt-worship"
+      },
+      "relationships": {
+        "tags": {
+          "data": [
+            { "type": "Tag", "id": "tag-worship" },
+            { "type": "Tag", "id": "tag-instance-only" }
+          ]
+        }
+      }
+    },
+    {
+      "type": "Event",
+      "id": "evt-class",
+      "attributes": {
+        "title": "Fundamentals of the Faith",
+        "summary": "Formation",
+        "visible_in_church_center": true,
+        "link_only": false,
+        "featured": false,
+        "registration_url": null,
+        "church_center_url": "https://example.churchcenter.com/calendar/event/evt-class"
+      },
+      "relationships": {
+        "tags": { "data": [{ "type": "Tag", "id": "tag-formation" }] }
+      }
+    },
+    {
+      "type": "Event",
+      "id": "evt-link-only",
+      "attributes": {
+        "title": "Hidden link event",
+        "summary": null,
+        "visible_in_church_center": true,
+        "link_only": true,
+        "featured": false,
+        "registration_url": null,
+        "church_center_url": "https://example.churchcenter.com/calendar/event/evt-link-only"
+      },
+      "relationships": {
+        "tags": { "data": [] }
+      }
+    },
+    {
+      "type": "Event",
+      "id": "evt-not-visible",
+      "attributes": {
+        "title": "Tuesday gathering",
+        "summary": null,
+        "visible_in_church_center": false,
+        "link_only": false,
+        "featured": false,
+        "registration_url": null,
+        "church_center_url": null
+      },
+      "relationships": {
+        "tags": { "data": [{ "type": "Tag", "id": "tag-fellowship" }] }
+      }
+    },
+    {
+      "type": "Tag",
+      "id": "tag-worship",
+      "attributes": { "name": "Worship Gatherings" }
+    },
+    {
+      "type": "Tag",
+      "id": "tag-instance-only",
+      "attributes": { "name": "Sunday AM" }
+    },
+    {
+      "type": "Tag",
+      "id": "tag-formation",
+      "attributes": { "name": "Formation / Classes" }
+    },
+    {
+      "type": "Tag",
+      "id": "tag-fellowship",
+      "attributes": { "name": "Fellowship" }
+    }
+  ]
+}

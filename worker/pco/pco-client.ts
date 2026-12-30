@@ -18,15 +18,15 @@ export interface FetchEventInstancesParams {
   readonly startsAtLte: string | null;
 }
 
-function buildPcoUrl(params: FetchEventInstancesParams): string {
+export function buildPcoUrl(params: FetchEventInstancesParams): string {
   const url = new URL(`${PCO_BASE}/event_instances`);
   url.searchParams.set('filter', 'future,not_canceled,event_request_approved');
   url.searchParams.set('order', 'starts_at');
   url.searchParams.set('per_page', '100');
-  url.searchParams.set('include', 'event,event_times,tags');
+  url.searchParams.set('include', 'event,event.tags,event_times,tags');
   url.searchParams.set(
     'fields[EventInstance]',
-    'starts_at,ends_at,location,description,image_url,kind',
+    'starts_at,ends_at,location,description,image_url,kind,event,tags',
   );
 
   if (params.startsAtGte) {

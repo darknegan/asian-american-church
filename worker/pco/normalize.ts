@@ -65,6 +65,32 @@ function isPublicChurchCenterEvent(event: PcoJsonApiResource | undefined): boole
   return asBool(attrs['visible_in_church_center']) && attrs['link_only'] !== true;
 }
 
+function collectTagNames(
+  instance: PcoJsonApiResource,
+  event: PcoJsonApiResource | undefined,
+  included: Map<string, PcoJsonApiResource>,
+): string[] {
+  const seen = new Set<string>();
+  const tagNames: string[] = [];
+
+  const addFromResource = (resource: PcoJsonApiResource | undefined): void => {
+    if (!resource) return;
+    for (const tagRef of relatedIds(resource, 'tags')) {
+      const tag = included.get(`${tagRef.type}:${tagRef.id}`);
+      const name = asString(tag?.attributes?.['name']);
+      if (name && !seen.has(name)) {
+        seen.add(name);
+        tagNames.push(name);
+      }
+    }
+  };
+
+  addFromResource(instance);
+  addFromResource(event);
+
+  return tagNames;
+}
+
 export function normalizeEventInstancesDocument(
   doc: PcoJsonApiDocument,
   query: EventsQuery,
@@ -84,12 +110,7 @@ export function normalizeEventInstancesDocument(
     const instAttrs = instance.attributes ?? {};
     const eventAttrs = event?.attributes ?? {};
 
-    const tagNames: string[] = [];
-    for (const tagRef of relatedIds(instance, 'tags')) {
-      const tag = included.get(`${tagRef.type}:${tagRef.id}`);
-      const name = asString(tag?.attributes?.['name']);
-      if (name) tagNames.push(name);
-    }
+    const tagNames = collectTagNames(instance, event, included);
 
     const normalized: NormalizedPcoEvent = {
       id: instance.id,

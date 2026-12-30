@@ -29,6 +29,18 @@ describe('htmlToPlainText', () => {
     expect(htmlToPlainText(input)).toBe('Tom & Jerry <3 "hi" \'ok\'   ©');
   });
 
+  it('replaces invalid numeric entities with the replacement character', () => {
+    expect(htmlToPlainText('&#1114112;')).toBe('\uFFFD');
+    expect(htmlToPlainText('&#x110000;')).toBe('\uFFFD');
+    expect(htmlToPlainText('&#99999999999999999999;')).toBe('\uFFFD');
+    expect(htmlToPlainText('&#xD800;')).toBe('\uFFFD');
+    expect(htmlToPlainText('&#0;')).toBe('\uFFFD');
+  });
+
+  it('decodes valid decimal numeric entities', () => {
+    expect(htmlToPlainText('don&#8217;t')).toBe('don\u2019t');
+  });
+
   it('collapses three or more newlines and trims', () => {
     const input = '<p>A</p><p></p><p></p><p>B</p>';
     const result = htmlToPlainText(input);

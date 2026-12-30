@@ -4,14 +4,24 @@ export function containsHtmlMarkup(value: string): boolean {
   return MARKUP_PATTERN.test(value);
 }
 
+function charFromNumericEntityCode(code: number): string {
+  if (!Number.isSafeInteger(code) || code < 0 || code > 0x10ffff) {
+    return '\uFFFD';
+  }
+  if (code === 0 || (code >= 0xd800 && code <= 0xdfff)) {
+    return '\uFFFD';
+  }
+  return String.fromCodePoint(code);
+}
+
 function decodeHtmlEntities(text: string): string {
   let out = text.replace(/&#(\d+);/g, (_, dec: string) => {
     const code = Number(dec);
-    return Number.isFinite(code) ? String.fromCodePoint(code) : `&#${dec};`;
+    return Number.isFinite(code) ? charFromNumericEntityCode(code) : `&#${dec};`;
   });
   out = out.replace(/&#x([0-9a-f]+);/gi, (_, hex: string) => {
     const code = parseInt(hex, 16);
-    return Number.isFinite(code) ? String.fromCodePoint(code) : `&#x${hex};`;
+    return Number.isFinite(code) ? charFromNumericEntityCode(code) : `&#x${hex};`;
   });
   out = out.replace(/&nbsp;/gi, ' ');
   out = out.replace(/&quot;/gi, '"');

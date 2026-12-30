@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import fixtureDoc from './fixtures/event-instances.json';
 import sparseNoRelationshipsFixture from './fixtures/event-instances-sparse-no-relationships.json';
 import withEventTagsFixture from './fixtures/event-instances-with-event-tags.json';
+import documentedAttributesFixture from './fixtures/event-instances-documented-attributes.json';
 import { isInstantInChicagoMonth } from './chicago-calendar';
 import {
   assertAllowlistedKeys,
@@ -106,6 +107,38 @@ describe('normalizeEventInstancesDocument', () => {
     const featured = payload.events.find((e) => e.featured);
     expect(featured?.title).toBe('Neighborhood clean-up & grill');
     expect(featured?.registrationUrl).toContain('churchcenter.com');
+  });
+});
+
+describe('normalizeEventInstancesDocument — documented PCO attribute names', () => {
+  const liveDoc = documentedAttributesFixture as PcoJsonApiDocument;
+
+  it('prefers instance name for title and instance church_center_url for link', () => {
+    const payload = normalizeEventInstancesDocument(liveDoc, {
+      month: null,
+      startsAtGte: null,
+      startsAtLte: null,
+    });
+    expect(payload.events).toHaveLength(1);
+    expect(payload.events[0]?.title).toBe('Jan 3 — 10:00 AM service');
+    expect(payload.events[0]?.churchCenterUrl).toBe(
+      'https://example.churchcenter.com/calendar/event-instance/live-inst-1',
+    );
+    expect(payload.events[0]?.description).toBe(
+      '<p>Communion and congregational singing.</p>',
+    );
+    expect(payload.events[0]?.imageUrl).toBe('https://cdn.example.com/events/worship.jpg');
+    expect(payload.events[0]?.summary).toBe('Weekly worship');
+    expect(payload.events[0]?.kind).toBeNull();
+  });
+
+  it('falls back to Event title when instance and Event lack name (legacy fixtures)', () => {
+    const payload = normalizeEventInstancesDocument(fixtureDoc as PcoJsonApiDocument, {
+      month: '2026-12',
+      startsAtGte: null,
+      startsAtLte: null,
+    });
+    expect(payload.events[0]?.title).toBe('Lenten reading group');
   });
 });
 

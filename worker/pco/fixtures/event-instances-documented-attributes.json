@@ -1,0 +1,35 @@
+{
+  "data": [
+    {
+      "type": "EventInstance",
+      "id": "live-inst-1",
+      "attributes": {
+        "starts_at": "2027-01-03T16:00:00Z",
+        "ends_at": "2027-01-03T17:30:00Z",
+        "location": "Sanctuary",
+        "name": "Jan 3 — 10:00 AM service",
+        "church_center_url": "https://example.churchcenter.com/calendar/event-instance/live-inst-1"
+      },
+      "relationships": {
+        "event": { "data": { "type": "Event", "id": "live-evt-1" } },
+        "tags": { "data": [] }
+      }
+    }
+  ],
+  "included": [
+    {
+      "type": "Event",
+      "id": "live-evt-1",
+      "attributes": {
+        "name": "Church Service",
+        "summary": "Weekly worship",
+        "description": "<p>Communion and congregational singing.</p>",
+        "image_url": "https://cdn.example.com/events/worship.jpg",
+        "visible_in_church_center": true,
+        "link_only": false,
+        "featured": false,
+        "registration_url": null
+      }
+    }
+  ]
+}

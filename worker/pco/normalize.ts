@@ -65,6 +65,46 @@ function isPublicChurchCenterEvent(event: PcoJsonApiResource | undefined): boole
   return asBool(attrs['visible_in_church_center']) && attrs['link_only'] !== true;
 }
 
+function resolveTitle(
+  instAttrs: Record<string, unknown>,
+  eventAttrs: Record<string, unknown>,
+): string {
+  return (
+    asString(instAttrs['name']) ??
+    asString(eventAttrs['name']) ??
+    asString(eventAttrs['title']) ??
+    'Untitled event'
+  );
+}
+
+function resolveChurchCenterUrl(
+  instAttrs: Record<string, unknown>,
+  eventAttrs: Record<string, unknown>,
+): string | null {
+  return asString(instAttrs['church_center_url']) ?? asString(eventAttrs['church_center_url']);
+}
+
+function resolveDescription(
+  instAttrs: Record<string, unknown>,
+  eventAttrs: Record<string, unknown>,
+): string | null {
+  return asString(eventAttrs['description']) ?? asString(instAttrs['description']);
+}
+
+function resolveImageUrl(
+  instAttrs: Record<string, unknown>,
+  eventAttrs: Record<string, unknown>,
+): string | null {
+  return asString(eventAttrs['image_url']) ?? asString(instAttrs['image_url']);
+}
+
+function resolveKind(
+  instAttrs: Record<string, unknown>,
+  eventAttrs: Record<string, unknown>,
+): string | null {
+  return asString(instAttrs['kind']) ?? asString(eventAttrs['kind']);
+}
+
 function collectTagNames(
   instance: PcoJsonApiResource,
   event: PcoJsonApiResource | undefined,
@@ -115,17 +155,17 @@ export function normalizeEventInstancesDocument(
     const normalized: NormalizedPcoEvent = {
       id: instance.id,
       eventId: eventRef?.id ?? instance.id,
-      title: asString(eventAttrs['title']) ?? 'Untitled event',
+      title: resolveTitle(instAttrs, eventAttrs),
       summary: asString(eventAttrs['summary']),
-      description: asString(instAttrs['description']),
+      description: resolveDescription(instAttrs, eventAttrs),
       location: asString(instAttrs['location']),
-      imageUrl: asString(instAttrs['image_url']),
-      kind: asString(instAttrs['kind']),
+      imageUrl: resolveImageUrl(instAttrs, eventAttrs),
+      kind: resolveKind(instAttrs, eventAttrs),
       startsAt: asString(instAttrs['starts_at']) ?? '',
       endsAt: asString(instAttrs['ends_at']) ?? '',
       featured: asBool(eventAttrs['featured']),
       registrationUrl: asString(eventAttrs['registration_url']),
-      churchCenterUrl: asString(eventAttrs['church_center_url']),
+      churchCenterUrl: resolveChurchCenterUrl(instAttrs, eventAttrs),
       tagNames,
     };
 

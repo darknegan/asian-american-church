@@ -8,9 +8,12 @@ describe('buildPcoUrl', () => {
       buildPcoUrl({ startsAtGte: null, startsAtLte: null }),
     );
     const fields = url.searchParams.get('fields[EventInstance]');
-    expect(fields).toContain('event');
-    expect(fields).toContain('tags');
-    expect(fields).toContain('starts_at');
+    expect(fields).toBe(
+      'starts_at,ends_at,location,name,church_center_url,event,tags',
+    );
+    expect(fields).not.toMatch(/\bkind\b/);
+    expect(fields).not.toContain('description');
+    expect(fields).not.toContain('image_url');
   });
 
   it('includes parent event tags without adding fields[Event]', () => {

@@ -26,7 +26,7 @@ export function buildPcoUrl(params: FetchEventInstancesParams): string {
   url.searchParams.set('include', 'event,event.tags,event_times,tags');
   url.searchParams.set(
     'fields[EventInstance]',
-    'starts_at,ends_at,location,description,image_url,kind,event,tags',
+    'starts_at,ends_at,location,name,church_center_url,event,tags',
   );
 
   if (params.startsAtGte) {

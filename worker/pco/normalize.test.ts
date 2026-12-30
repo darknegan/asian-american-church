@@ -35,6 +35,57 @@ describe('normalizeEventInstancesDocument', () => {
     assertFixturePayloadHasNoRawPii(payload);
   });
 
+  it('does not throw when description contains an out-of-range numeric entity', () => {
+    const invalidEntityDoc: PcoJsonApiDocument = {
+      data: [
+        {
+          type: 'EventInstance',
+          id: 'invalid-entity',
+          attributes: {
+            starts_at: '2026-12-20T16:00:00Z',
+            ends_at: '2026-12-20T18:00:00Z',
+            description: '<p>Bad char &#x110000; here</p>',
+            location: 'Sanctuary',
+            image_url: null,
+            kind: 'Event',
+          },
+          relationships: {
+            event: { data: { type: 'Event', id: 'ev-invalid-entity' } },
+            tags: { data: [] },
+          },
+        },
+      ],
+      included: [
+        {
+          type: 'Event',
+          id: 'ev-invalid-entity',
+          attributes: {
+            title: 'Service with invalid entity',
+            summary: 'Test',
+            visible_in_church_center: true,
+            link_only: false,
+            featured: false,
+            registration_url: null,
+            church_center_url: 'https://example.com/event',
+          },
+        },
+      ],
+    };
+    expect(() =>
+      normalizeEventInstancesDocument(invalidEntityDoc, {
+        month: '2026-12',
+        startsAtGte: null,
+        startsAtLte: null,
+      }),
+    ).not.toThrow();
+    const payload = normalizeEventInstancesDocument(invalidEntityDoc, {
+      month: '2026-12',
+      startsAtGte: null,
+      startsAtLte: null,
+    });
+    expect(payload.events[0]?.description).toContain('\uFFFD');
+  });
+
   it('allows public copy mentioning email, phone, microphone, and owner at runtime', () => {
     const publicCopyDoc: PcoJsonApiDocument = {
       data: [

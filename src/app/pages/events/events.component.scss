@@ -1,6 +1,8 @@
 :host {
   display: block;
   font-family: var(--gcc-font-body);
+  overflow-x: clip;
+  max-width: 100%;
 }
 
 .events {
@@ -211,16 +213,22 @@
   position: sticky;
   top: 72px;
   z-index: 10;
+  overflow-x: clip;
+  max-width: 100%;
 }
 
 .filter__inner {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.75rem 1.25rem;
+  align-items: start;
   max-width: 100%;
   min-width: 0;
+
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr;
+    gap: 0.65rem;
+  }
 }
 
 .filter__list {
@@ -228,20 +236,33 @@
   margin: 0;
   padding: 0;
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   gap: 0.5rem;
-  max-width: 100%;
   min-width: 0;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: thin;
-  padding-bottom: 0.15rem;
+  max-width: 100%;
 
-  @media (min-width: 1024px) {
-    flex-wrap: wrap;
-    overflow-x: visible;
-    padding-bottom: 0;
+  > li {
+    flex: 0 0 auto;
+  }
+
+  @media (max-width: 640px) {
+    grid-column: 1;
+    grid-row: 2;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-block: 0.1rem 0.2rem;
+    scroll-snap-type: x proximity;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    > li {
+      scroll-snap-align: start;
+    }
   }
 }
 
@@ -258,15 +279,14 @@
   font-weight: 600;
   color: var(--gcc-gray);
   cursor: pointer;
-  flex: 0 0 auto;
-  max-width: 12.5rem;
-  line-height: 1.25;
-  text-align: left;
-  white-space: normal;
+  line-height: 1;
+  white-space: nowrap;
 
   &:focus-visible {
     outline: 2px solid var(--gcc-navy);
     outline-offset: 2px;
+    z-index: 1;
+    position: relative;
   }
 }
 
@@ -278,12 +298,23 @@
 
 .filter__count {
   font-size: 11px;
+  line-height: 1;
   opacity: 0.85;
 }
 
 .filter__sort {
   font-size: 14px;
   color: var(--gcc-gray);
+  justify-self: end;
+  padding-block: 0.5rem;
+  white-space: nowrap;
+
+  @media (max-width: 640px) {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: start;
+    padding-block: 0;
+  }
 }
 
 .filter__sort-value {

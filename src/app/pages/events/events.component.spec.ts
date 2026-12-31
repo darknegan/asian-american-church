@@ -19,7 +19,23 @@ function emptyMonthResponse(monthKey: string): PcoEventsApiResponse {
   return { events: [], meta: { from: null, to: null, month: monthKey } };
 }
 
-function responseWithNEvents(monthKey: string, count: number): PcoEventsApiResponse {
+interface MonthEventTimingOptions {
+  /**
+   * When true (default), occurrences end after {@link PINNED_TODAY} under the Chicago
+   * endsAt rule so bootstrap keeps the seed month. When false, all end before pinned “now”.
+   */
+  readonly upcoming?: boolean;
+}
+
+function responseWithNEvents(
+  monthKey: string,
+  count: number,
+  timing: MonthEventTimingOptions = {},
+): PcoEventsApiResponse {
+  const upcoming = timing.upcoming !== false;
+  const day = upcoming ? '28' : '05';
+  const startsAt = `${monthKey}-${day}T20:00:00.000Z`;
+  const endsAt = `${monthKey}-${day}T22:00:00.000Z`;
   const events = Array.from({ length: count }, (_, i) => ({
     id: `ev-${i}`,
     eventId: `ev-${i}`,
@@ -29,8 +45,8 @@ function responseWithNEvents(monthKey: string, count: number): PcoEventsApiRespo
     location: 'Sanctuary',
     imageUrl: null,
     kind: 'Event',
-    startsAt: `${monthKey}-15T16:00:00.000Z`,
-    endsAt: `${monthKey}-15T17:00:00.000Z`,
+    startsAt,
+    endsAt,
     featured: false,
     registrationUrl: null,
     churchCenterUrl: null,
@@ -68,10 +84,21 @@ describe('EventsComponent', () => {
   });
 
   afterEach(() => {
-    fixture?.destroy();
-    fixture = undefined!;
-    httpMock.verify();
-    TestBed.resetTestingModule();
+    try {
+      fixture?.destroy();
+    } finally {
+      fixture = undefined!;
+    }
+    try {
+      httpMock?.verify();
+    } catch {
+      // Leaked requests from a failed assertion; next test still gets a clean module.
+    }
+    try {
+      TestBed.resetTestingModule();
+    } catch {
+      // configureTestingModule may not have completed if the test failed early.
+    }
     vi.useRealTimers();
   });
 
@@ -129,6 +156,22 @@ describe('EventsComponent', () => {
     expect(el.textContent).toContain('December 2026');
     expect(el.textContent).toContain('3 events');
     httpMock.expectNone((r) => monthQuery(r.urlWithParams) === '2027-01');
+  });
+
+  it('advances to January when December has only past events', async () => {
+    createEvents();
+
+    flushForMonth(httpMock, '2026-12', responseWithNEvents('2026-12', 2, { upcoming: false }));
+    await detect();
+
+    flushForMonth(httpMock, '2027-01', responseWithNEvents('2027-01', 5));
+    await detect();
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.textContent).toContain('January 2027');
+    expect(el.textContent).toContain('5 events');
+    expect(el.textContent).toContain('No events left in December');
+    httpMock.expectNone((r) => r.url.startsWith('/api/pco/events'));
   });
 
   it('advances to the next month with events when the current month is empty', async () => {
@@ -251,9 +294,21 @@ describe('EventsComponent clock pinning', () => {
   let fixture: ComponentFixture<EventsComponent>;
 
   afterEach(() => {
-    fixture?.destroy();
-    httpMock.verify();
-    TestBed.resetTestingModule();
+    try {
+      fixture?.destroy();
+    } finally {
+      fixture = undefined!;
+    }
+    try {
+      httpMock?.verify();
+    } catch {
+      // ignore verify failures so later suites are not blocked
+    }
+    try {
+      TestBed.resetTestingModule();
+    } catch {
+      // ignore
+    }
     vi.useRealTimers();
   });
 

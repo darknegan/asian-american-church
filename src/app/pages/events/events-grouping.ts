@@ -112,6 +112,16 @@ export function recurrenceLabel(group: GroupedOccurrence): string {
   return `Every ${local.weekday} · ${formatChicagoTime(group.first.startsAt)} · next ${formatShortChicagoDate(group.first.startsAt)}`;
 }
 
+/** Schedule line for the event details dialog (time range includes CT suffix). */
+export function scheduleSummaryLabel(group: GroupedOccurrence): string {
+  const time = `${group.first.timeRange} CT`;
+  if (!group.recurring) {
+    return `${group.first.dateLabel} · ${time}`;
+  }
+  const local = chicagoLocalParts(group.first.startsAt);
+  return `Every ${local.weekday} · ${time}`;
+}
+
 export interface TitleException {
   readonly shortDate: string;
   readonly title: string;

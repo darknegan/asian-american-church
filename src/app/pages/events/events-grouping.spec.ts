@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import type { ChurchEvent } from './events.models';
-import { groupOccurrences, recurrenceLabel } from './events-grouping';
+import {
+  groupOccurrences,
+  recurrenceLabel,
+  scheduleSummaryLabel,
+} from './events-grouping';
 
 function ev(
   partial: Partial<ChurchEvent> & Pick<ChurchEvent, 'id' | 'startsAt' | 'eventId'>,
@@ -50,6 +54,9 @@ describe('groupOccurrences', () => {
     expect(groups[0]?.items).toHaveLength(2);
     expect(recurrenceLabel(groups[0]!)).toMatch(/^Every Sunday/);
     expect(recurrenceLabel(groups[0]!)).toMatch(/next Jan 3/);
+    expect(scheduleSummaryLabel(groups[0]!)).toBe(
+      'Every Sunday · 10:00 AM – 11:45 AM CT',
+    );
   });
 
   it('keeps LIFE Group Fellowship Day variant in the same group with exception titles', () => {

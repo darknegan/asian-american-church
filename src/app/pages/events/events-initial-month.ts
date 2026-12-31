@@ -1,6 +1,8 @@
 import { Observable, of } from 'rxjs';
 import { catchError, concatMap } from 'rxjs/operators';
 
+import { isEventPast } from './events-chicago';
+import type { ChurchEvent } from './events.models';
 import type { EventsMonthViewModel } from './events.service';
 
 export const EVENTS_EMPTY_MONTH_LOOKAHEAD_MAX = 3;
@@ -18,9 +20,11 @@ export interface InitialDisplayMonthResolution {
    * (e.g. when the initial request failed).
    */
   readonly prefetchedView: EventsMonthViewModel | null;
-  /** Seed month when the UI auto-advanced because it had no events; null otherwise. */
+  /** Seed month when the UI auto-advanced because it had no upcoming events left; null otherwise. */
   readonly autoAdvancedFrom: MonthRef | null;
 }
+
+export type NowProvider = () => Date;
 
 export function shiftMonth(current: MonthRef, delta: number): MonthRef {
   const d = new Date(current.year, current.month - 1 + delta, 1);
@@ -29,18 +33,29 @@ export function shiftMonth(current: MonthRef, delta: number): MonthRef {
 
 export type LoadMonthFn = (year: number, month: number) => Observable<EventsMonthViewModel>;
 
+/** True when at least one occurrence in the month has not ended yet (America/Chicago end rule). */
+export function hasRemainingUpcomingEvents(
+  events: readonly ChurchEvent[],
+  now: Date,
+): boolean {
+  return events.some((event) => !isEventPast(event.startsAt, event.endsAt, now));
+}
+
 /**
  * Picks the month to show on first visit: the current month, or the first following month
- * (within {@link maxLookahead}) that has at least one public event.
+ * (within {@link maxLookahead}) that has at least one event (any occurrence). The current
+ * month is kept only when it still has at least one upcoming occurrence.
  */
 export function resolveInitialDisplayMonth(
   loadMonth: LoadMonthFn,
   start: MonthRef,
   maxLookahead: number = EVENTS_EMPTY_MONTH_LOOKAHEAD_MAX,
+  nowProvider: NowProvider = () => new Date(),
 ): Observable<InitialDisplayMonthResolution> {
+  const now = nowProvider();
   return loadMonth(start.year, start.month).pipe(
     concatMap((firstVm) => {
-      if (firstVm.events.length > 0) {
+      if (hasRemainingUpcomingEvents(firstVm.events, now)) {
         return of({ month: start, prefetchedView: firstVm, autoAdvancedFrom: null });
       }
       return scanAheadForEvents(loadMonth, start, firstVm, start, maxLookahead);

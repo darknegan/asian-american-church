@@ -106,6 +106,8 @@ export class EventsComponent {
     resolveInitialDisplayMonth(
       (year, month) => this.eventsService.loadMonth(year, month),
       seed,
+      undefined,
+      () => new Date(),
     )
       .pipe(takeUntil(this.bootstrapCancel$), takeUntilDestroyed(this.destroyRef))
       .subscribe({

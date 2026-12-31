@@ -2,11 +2,13 @@ import { NgOptimizedImage } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   computed,
   inject,
   signal,
 } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { EMPTY } from 'rxjs';
 
 import {
   CHURCH_CENTER_EVENT_REQUEST_URL,
@@ -24,6 +26,7 @@ import {
   FeaturedEvent,
   categoryTagSlug,
 } from './events.models';
+import { resolveInitialDisplayMonth, shiftMonth } from './events-initial-month';
 import { EventsService } from './events.service';
 
 type FilterId = CategoryFilter['id'];
@@ -38,11 +41,32 @@ type FilterId = CategoryFilter['id'];
 })
 export class EventsComponent {
   private readonly eventsService = inject(EventsService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly eventRequestUrl = CHURCH_CENTER_EVENT_REQUEST_URL;
   readonly eventRequestConfigured = isChurchCenterEventRequestConfigured();
 
+  /** False until initial empty-month lookahead finishes (avoids flashing an empty month). */
+  private readonly monthBootstrapComplete = signal(false);
   private readonly viewMonth = signal(this.currentMonthSeed());
+
+  constructor() {
+    const seed = this.viewMonth();
+    resolveInitialDisplayMonth(
+      (year, month) => this.eventsService.loadMonth(year, month),
+      seed,
+    )
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (month) => {
+          this.viewMonth.set(month);
+          this.monthBootstrapComplete.set(true);
+        },
+        error: () => {
+          this.monthBootstrapComplete.set(true);
+        },
+      });
+  }
 
   readonly monthLabel = computed(() => {
     const { year, month } = this.viewMonth();
@@ -52,8 +76,13 @@ export class EventsComponent {
   });
 
   readonly eventsResource = rxResource({
-    params: () => this.viewMonth(),
-    stream: ({ params }) => this.eventsService.loadMonth(params.year, params.month),
+    params: () => (this.monthBootstrapComplete() ? this.viewMonth() : undefined),
+    stream: ({ params }) => {
+      if (params === undefined) {
+        return EMPTY;
+      }
+      return this.eventsService.loadMonth(params.year, params.month);
+    },
   });
 
   readonly loadError = computed(() => {
@@ -61,9 +90,12 @@ export class EventsComponent {
     return err ? 'We could not load events right now. Please try again in a moment.' : null;
   });
 
-  readonly isLoading = computed(
-    () => this.eventsResource.isLoading() && !this.eventsResource.error(),
-  );
+  readonly isLoading = computed(() => {
+    if (!this.monthBootstrapComplete()) {
+      return true;
+    }
+    return this.eventsResource.isLoading() && !this.eventsResource.error();
+  });
 
   private readonly monthView = computed(() =>
     this.eventsResource.hasValue() ? this.eventsResource.value() : null,
@@ -154,12 +186,4 @@ export class EventsComponent {
     const now = new Date();
     return { year: now.getFullYear(), month: now.getMonth() + 1 };
   }
-}
-
-function shiftMonth(
-  current: { year: number; month: number },
-  delta: number,
-): { year: number; month: number } {
-  const d = new Date(current.year, current.month - 1 + delta, 1);
-  return { year: d.getFullYear(), month: d.getMonth() + 1 };
 }

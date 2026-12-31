@@ -1,0 +1,8 @@
+{
+  "/api": {
+    "target": "https://gospelcommchurch.com",
+    "secure": true,
+    "changeOrigin": true,
+    "logLevel": "warn"
+  }
+}

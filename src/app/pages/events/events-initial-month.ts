@@ -18,6 +18,8 @@ export interface InitialDisplayMonthResolution {
    * (e.g. when the initial request failed).
    */
   readonly prefetchedView: EventsMonthViewModel | null;
+  /** Seed month when the UI auto-advanced because it had no events; null otherwise. */
+  readonly autoAdvancedFrom: MonthRef | null;
 }
 
 export function shiftMonth(current: MonthRef, delta: number): MonthRef {
@@ -39,11 +41,11 @@ export function resolveInitialDisplayMonth(
   return loadMonth(start.year, start.month).pipe(
     concatMap((firstVm) => {
       if (firstVm.events.length > 0) {
-        return of({ month: start, prefetchedView: firstVm });
+        return of({ month: start, prefetchedView: firstVm, autoAdvancedFrom: null });
       }
       return scanAheadForEvents(loadMonth, start, firstVm, start, maxLookahead);
     }),
-    catchError(() => of({ month: start, prefetchedView: null })),
+    catchError(() => of({ month: start, prefetchedView: null, autoAdvancedFrom: null })),
   );
 }
 
@@ -55,17 +57,21 @@ function scanAheadForEvents(
   remaining: number,
 ): Observable<InitialDisplayMonthResolution> {
   if (remaining <= 0) {
-    return of({ month: start, prefetchedView: emptyStartVm });
+    return of({ month: start, prefetchedView: emptyStartVm, autoAdvancedFrom: null });
   }
   const next = shiftMonth(cursor, 1);
   return loadMonth(next.year, next.month).pipe(
     concatMap((vm) => {
       if (vm.events.length > 0) {
-        return of({ month: next, prefetchedView: vm });
+        return of({
+          month: next,
+          prefetchedView: vm,
+          autoAdvancedFrom: sameMonthRef(next, start) ? null : start,
+        });
       }
       return scanAheadForEvents(loadMonth, start, emptyStartVm, next, remaining - 1);
     }),
-    catchError(() => of({ month: start, prefetchedView: emptyStartVm })),
+    catchError(() => of({ month: start, prefetchedView: emptyStartVm, autoAdvancedFrom: null })),
   );
 }
 

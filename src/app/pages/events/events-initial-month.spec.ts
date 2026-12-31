@@ -9,13 +9,15 @@ import {
 } from './events-initial-month';
 
 function emptyVm(): EventsMonthViewModel {
-  return { events: [], groups: [], featured: null };
+  return { events: [] };
 }
 
 function vmWithEvents(count: number): EventsMonthViewModel {
   const events = Array.from({ length: count }, (_, i) => ({
     id: `e-${i}`,
+    eventId: `ev-${i}`,
     category: 'Gospel Community Church' as const,
+    featured: false,
     day: 'Sun',
     date: '1',
     month: 'Jan',
@@ -24,14 +26,14 @@ function vmWithEvents(count: number): EventsMonthViewModel {
     location: 'Sanctuary',
     title: 'Event',
     description: '',
-    imageSrc: '/assets/00-9.webp',
+    imageUrl: null,
     alt: 'Event',
     startsAt: '2027-01-01T16:00:00Z',
     endsAt: '2027-01-01T17:00:00Z',
     registrationUrl: null,
     churchCenterUrl: null,
   }));
-  return { events, groups: [], featured: null };
+  return { events };
 }
 
 function resolve(
@@ -62,6 +64,7 @@ describe('resolveInitialDisplayMonth', () => {
 
     expect(result.month).toEqual(december2026);
     expect(result.prefetchedView?.events.length).toBe(2);
+    expect(result.autoAdvancedFrom).toBeNull();
     expect(loads).toEqual(['2026-12']);
   });
 
@@ -78,6 +81,7 @@ describe('resolveInitialDisplayMonth', () => {
 
     expect(result.month).toEqual(january2027);
     expect(result.prefetchedView?.events.length).toBe(15);
+    expect(result.autoAdvancedFrom).toEqual(december2026);
     expect(loads).toEqual(['2026-12', '2027-1']);
   });
 

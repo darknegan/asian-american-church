@@ -18,6 +18,14 @@ ng serve
 
 Open `http://localhost:4200/`. The `/events` page calls `/api/pco/events`, so without the Worker you will see an error state unless you proxy API traffic.
 
+### Angular with live production API (local UI only)
+
+```bash
+npm run start:live-api
+```
+
+Proxies `/api` to `https://gospelcommchurch.com` using `proxy.live.conf.json`.
+
 ### Full stack with PCO mock fixtures (recommended)
 
 ```bash

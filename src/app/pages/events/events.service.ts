@@ -4,12 +4,10 @@ import { Observable, map } from 'rxjs';
 
 import type { PcoEventsApiResponse } from './events-api.types';
 import { mapPcoResponse } from './events.mapper';
-import type { EventGroup, FeaturedEvent } from './events.models';
+import type { ChurchEvent } from './events.models';
 
 export interface EventsMonthViewModel {
-  readonly events: ReturnType<typeof mapPcoResponse>['events'];
-  readonly groups: readonly EventGroup[];
-  readonly featured: FeaturedEvent | null;
+  readonly events: readonly ChurchEvent[];
 }
 
 @Injectable({ providedIn: 'root' })

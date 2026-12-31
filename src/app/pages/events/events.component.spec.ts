@@ -127,7 +127,7 @@ describe('EventsComponent', () => {
 
     const el = fixture.nativeElement as HTMLElement;
     expect(el.textContent).toContain('December 2026');
-    expect(el.textContent).toContain('3 events this month');
+    expect(el.textContent).toContain('3 events');
     httpMock.expectNone((r) => monthQuery(r.urlWithParams) === '2027-01');
   });
 
@@ -142,7 +142,8 @@ describe('EventsComponent', () => {
 
     const el = fixture.nativeElement as HTMLElement;
     expect(el.textContent).toContain('January 2027');
-    expect(el.textContent).toContain('15 events this month');
+    expect(el.textContent).toContain('15 events');
+    expect(el.textContent).toContain('No events left in December');
     httpMock.expectNone((r) => r.url.startsWith('/api/pco/events'));
   });
 
@@ -159,8 +160,8 @@ describe('EventsComponent', () => {
 
     const el = fixture.nativeElement as HTMLElement;
     expect(el.textContent).toContain('December 2026');
-    expect(el.textContent).toContain('0 events this month');
-    expect(el.textContent).toContain('No events in this category this month');
+    expect(el.textContent).toContain('0 events');
+    expect(el.textContent).toContain('No upcoming events');
     httpMock.expectNone((r) => r.url.startsWith('/api/pco/events'));
   });
 
@@ -179,7 +180,7 @@ describe('EventsComponent', () => {
 
     const el = fixture.nativeElement as HTMLElement;
     expect(el.textContent).toContain('December 2026');
-    expect(el.textContent).toContain('0 events this month');
+    expect(el.textContent).toContain('0 events');
     httpMock.expectNone((r) => r.url.startsWith('/api/pco/events'));
   });
 
@@ -197,7 +198,7 @@ describe('EventsComponent', () => {
 
     const el = fixture.nativeElement as HTMLElement;
     expect(el.textContent).toContain('November 2026');
-    expect(el.textContent).toContain('4 events this month');
+    expect(el.textContent).toContain('4 events');
     httpMock.expectNone((r) => r.url.startsWith('/api/pco/events'));
   });
 
@@ -218,7 +219,7 @@ describe('EventsComponent', () => {
 
     const el = fixture.nativeElement as HTMLElement;
     expect(el.textContent).toContain('November 2026');
-    expect(el.textContent).toContain('2 events this month');
+    expect(el.textContent).toContain('2 events');
     expect(el.textContent).not.toContain('January 2027');
     httpMock.expectNone((r) => monthQuery(r.urlWithParams) === '2027-01');
   });
@@ -240,7 +241,7 @@ describe('EventsComponent', () => {
 
     const el = fixture.nativeElement as HTMLElement;
     expect(el.textContent).toContain('December 2026');
-    expect(el.textContent).toContain('0 events this month');
+    expect(el.textContent).toContain('0 events');
     httpMock.expectNone((r) => monthQuery(r.urlWithParams) === '2027-01');
   });
 });

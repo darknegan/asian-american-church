@@ -8,7 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { EMPTY } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 
 import {
   CHURCH_CENTER_EVENT_REQUEST_URL,
@@ -27,7 +27,7 @@ import {
   categoryTagSlug,
 } from './events.models';
 import { resolveInitialDisplayMonth, shiftMonth } from './events-initial-month';
-import { EventsService } from './events.service';
+import { EventsService, type EventsMonthViewModel } from './events.service';
 
 type FilterId = CategoryFilter['id'];
 
@@ -48,6 +48,7 @@ export class EventsComponent {
 
   /** False until initial empty-month lookahead finishes (avoids flashing an empty month). */
   private readonly monthBootstrapComplete = signal(false);
+  private readonly bootstrapPrefetchedView = signal<EventsMonthViewModel | null>(null);
   private readonly viewMonth = signal(this.currentMonthSeed());
 
   constructor() {
@@ -58,8 +59,9 @@ export class EventsComponent {
     )
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (month) => {
-          this.viewMonth.set(month);
+        next: (resolution) => {
+          this.viewMonth.set(resolution.month);
+          this.bootstrapPrefetchedView.set(resolution.prefetchedView);
           this.monthBootstrapComplete.set(true);
         },
         error: () => {
@@ -80,6 +82,11 @@ export class EventsComponent {
     stream: ({ params }) => {
       if (params === undefined) {
         return EMPTY;
+      }
+      const prefetched = this.bootstrapPrefetchedView();
+      if (prefetched) {
+        this.bootstrapPrefetchedView.set(null);
+        return of(prefetched);
       }
       return this.eventsService.loadMonth(params.year, params.month);
     },

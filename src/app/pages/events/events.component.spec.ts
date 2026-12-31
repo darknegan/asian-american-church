@@ -1,10 +1,13 @@
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withFetch } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { PcoEventsApiResponse } from './events-api.types';
 import { EventsComponent } from './events.component';
+
+/** Pinned “today” for month seed — independent of the real clock (see clock-pinning test). */
+const PINNED_TODAY = new Date(2026, 11, 15, 12, 0, 0);
 
 function monthQuery(url: string): string | null {
   const idx = url.indexOf('?');
@@ -46,15 +49,21 @@ function flushForMonth(
   req.flush(body);
 }
 
+async function configureEventsSuite(): Promise<void> {
+  await TestBed.configureTestingModule({
+    imports: [EventsComponent],
+    providers: [provideHttpClient(withFetch()), provideHttpClientTesting()],
+  }).compileComponents();
+}
+
 describe('EventsComponent', () => {
   let httpMock: HttpTestingController;
   let fixture: ComponentFixture<EventsComponent>;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [EventsComponent],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
-    }).compileComponents();
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(PINNED_TODAY);
+    await configureEventsSuite();
     httpMock = TestBed.inject(HttpTestingController);
   });
 
@@ -63,6 +72,7 @@ describe('EventsComponent', () => {
     fixture = undefined!;
     httpMock.verify();
     TestBed.resetTestingModule();
+    vi.useRealTimers();
   });
 
   function createEvents(): EventsComponent {
@@ -76,6 +86,15 @@ describe('EventsComponent', () => {
     await Promise.resolve();
     fixture.detectChanges();
   }
+
+  it('uses December 2026 as the seed month when the clock is pinned', async () => {
+    createEvents();
+    const req = httpMock.expectOne((r) => r.url.startsWith('/api/pco/events'));
+    expect(monthQuery(req.request.urlWithParams)).toBe('2026-12');
+    req.flush(responseWithNEvents('2026-12', 1));
+    await detect();
+    httpMock.expectNone((r) => r.url.startsWith('/api/pco/events'));
+  });
 
   it('renders error UI when the API returns 503', async () => {
     createEvents();
@@ -106,9 +125,6 @@ describe('EventsComponent', () => {
     flushForMonth(httpMock, '2026-12', responseWithNEvents('2026-12', 3));
     await detect();
 
-    flushForMonth(httpMock, '2026-12', responseWithNEvents('2026-12', 3));
-    await detect();
-
     const el = fixture.nativeElement as HTMLElement;
     expect(el.textContent).toContain('December 2026');
     expect(el.textContent).toContain('3 events this month');
@@ -124,12 +140,10 @@ describe('EventsComponent', () => {
     flushForMonth(httpMock, '2027-01', responseWithNEvents('2027-01', 15));
     await detect();
 
-    flushForMonth(httpMock, '2027-01', responseWithNEvents('2027-01', 15));
-    await detect();
-
     const el = fixture.nativeElement as HTMLElement;
     expect(el.textContent).toContain('January 2027');
     expect(el.textContent).toContain('15 events this month');
+    httpMock.expectNone((r) => r.url.startsWith('/api/pco/events'));
   });
 
   it('shows the empty state when lookahead months have no events', async () => {
@@ -143,13 +157,11 @@ describe('EventsComponent', () => {
       await detect();
     }
 
-    flushForMonth(httpMock, '2026-12', emptyMonthResponse('2026-12'));
-    await detect();
-
     const el = fixture.nativeElement as HTMLElement;
     expect(el.textContent).toContain('December 2026');
     expect(el.textContent).toContain('0 events this month');
     expect(el.textContent).toContain('No events in this category this month');
+    httpMock.expectNone((r) => r.url.startsWith('/api/pco/events'));
   });
 
   it('falls back to the current month when lookahead requests fail', async () => {
@@ -165,21 +177,16 @@ describe('EventsComponent', () => {
     );
     await detect();
 
-    flushForMonth(httpMock, '2026-12', emptyMonthResponse('2026-12'));
-    await detect();
-
     const el = fixture.nativeElement as HTMLElement;
     expect(el.textContent).toContain('December 2026');
     expect(el.textContent).toContain('0 events this month');
+    httpMock.expectNone((r) => r.url.startsWith('/api/pco/events'));
   });
 
   it('does not auto-advance when the user navigates to an empty month', async () => {
     const component = createEvents();
 
     flushForMonth(httpMock, '2026-12', emptyMonthResponse('2026-12'));
-    await detect();
-
-    flushForMonth(httpMock, '2027-01', responseWithNEvents('2027-01', 15));
     await detect();
 
     flushForMonth(httpMock, '2027-01', responseWithNEvents('2027-01', 15));
@@ -195,5 +202,45 @@ describe('EventsComponent', () => {
     expect(el.textContent).toContain('December 2026');
     expect(el.textContent).toContain('0 events this month');
     httpMock.expectNone((r) => monthQuery(r.urlWithParams) === '2027-01');
+  });
+});
+
+describe('EventsComponent clock pinning', () => {
+  let httpMock: HttpTestingController;
+  let fixture: ComponentFixture<EventsComponent>;
+
+  afterEach(() => {
+    fixture?.destroy();
+    httpMock.verify();
+    TestBed.resetTestingModule();
+    vi.useRealTimers();
+  });
+
+  it('would request a different seed month if Date were not pinned in the main suite', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2027, 2, 10, 12, 0, 0));
+
+    await configureEventsSuite();
+    httpMock = TestBed.inject(HttpTestingController);
+
+    fixture = TestBed.createComponent(EventsComponent);
+    fixture.detectChanges();
+
+    const req = httpMock.expectOne((r) => r.url.startsWith('/api/pco/events'));
+    expect(monthQuery(req.request.urlWithParams)).toBe('2027-03');
+    req.flush(emptyMonthResponse('2027-03'));
+    fixture.detectChanges();
+    await Promise.resolve();
+    fixture.detectChanges();
+
+    for (const key of ['2027-04', '2027-05', '2027-06']) {
+      flushForMonth(httpMock, key, emptyMonthResponse(key));
+      fixture.detectChanges();
+      await Promise.resolve();
+      fixture.detectChanges();
+    }
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.textContent).toContain('March 2027');
   });
 });

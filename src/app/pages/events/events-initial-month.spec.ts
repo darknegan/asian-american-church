@@ -1,8 +1,12 @@
-import { of, throwError } from 'rxjs';
+import { Observable, of, throwError } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 
 import type { EventsMonthViewModel } from './events.service';
-import { EVENTS_EMPTY_MONTH_LOOKAHEAD_MAX, resolveInitialDisplayMonth } from './events-initial-month';
+import {
+  EVENTS_EMPTY_MONTH_LOOKAHEAD_MAX,
+  type InitialDisplayMonthResolution,
+  resolveInitialDisplayMonth,
+} from './events-initial-month';
 
 function emptyVm(): EventsMonthViewModel {
   return { events: [], groups: [], featured: null };
@@ -30,6 +34,19 @@ function vmWithEvents(count: number): EventsMonthViewModel {
   return { events, groups: [], featured: null };
 }
 
+function resolve(
+  loadMonth: (year: number, month: number) => Observable<EventsMonthViewModel>,
+  start: { year: number; month: number },
+  maxLookahead?: number,
+): Promise<InitialDisplayMonthResolution> {
+  return new Promise((resolvePromise, reject) => {
+    resolveInitialDisplayMonth(loadMonth, start, maxLookahead).subscribe({
+      next: resolvePromise,
+      error: reject,
+    });
+  });
+}
+
 describe('resolveInitialDisplayMonth', () => {
   const december2026 = { year: 2026, month: 12 };
   const january2027 = { year: 2027, month: 1 };
@@ -41,14 +58,10 @@ describe('resolveInitialDisplayMonth', () => {
       return of(vmWithEvents(2));
     };
 
-    const result = await new Promise<{ year: number; month: number }>((resolve, reject) => {
-      resolveInitialDisplayMonth(loadMonth, december2026).subscribe({
-        next: resolve,
-        error: reject,
-      });
-    });
+    const result = await resolve(loadMonth, december2026);
 
-    expect(result).toEqual(december2026);
+    expect(result.month).toEqual(december2026);
+    expect(result.prefetchedView?.events.length).toBe(2);
     expect(loads).toEqual(['2026-12']);
   });
 
@@ -61,28 +74,20 @@ describe('resolveInitialDisplayMonth', () => {
       return of(emptyVm());
     };
 
-    const result = await new Promise<{ year: number; month: number }>((resolve, reject) => {
-      resolveInitialDisplayMonth(loadMonth, december2026).subscribe({
-        next: resolve,
-        error: reject,
-      });
-    });
+    const result = await resolve(loadMonth, december2026);
 
-    expect(result).toEqual(january2027);
+    expect(result.month).toEqual(january2027);
+    expect(result.prefetchedView?.events.length).toBe(15);
     expect(loads).toEqual(['2026-12', '2027-1']);
   });
 
   it('stays on the current month when lookahead months are empty', async () => {
     const loadMonth = () => of(emptyVm());
 
-    const result = await new Promise<{ year: number; month: number }>((resolve, reject) => {
-      resolveInitialDisplayMonth(loadMonth, december2026, EVENTS_EMPTY_MONTH_LOOKAHEAD_MAX).subscribe({
-        next: resolve,
-        error: reject,
-      });
-    });
+    const result = await resolve(loadMonth, december2026, EVENTS_EMPTY_MONTH_LOOKAHEAD_MAX);
 
-    expect(result).toEqual(december2026);
+    expect(result.month).toEqual(december2026);
+    expect(result.prefetchedView?.events.length).toBe(0);
   });
 
   it('falls back to the current month when the API errors during lookahead', async () => {
@@ -91,27 +96,19 @@ describe('resolveInitialDisplayMonth', () => {
       return throwError(() => new Error('network'));
     };
 
-    const result = await new Promise<{ year: number; month: number }>((resolve, reject) => {
-      resolveInitialDisplayMonth(loadMonth, december2026).subscribe({
-        next: resolve,
-        error: reject,
-      });
-    });
+    const result = await resolve(loadMonth, december2026);
 
-    expect(result).toEqual(december2026);
+    expect(result.month).toEqual(december2026);
+    expect(result.prefetchedView?.events.length).toBe(0);
   });
 
   it('falls back to the current month when the first load errors', async () => {
     const loadMonth = () => throwError(() => new Error('network'));
 
-    const result = await new Promise<{ year: number; month: number }>((resolve, reject) => {
-      resolveInitialDisplayMonth(loadMonth, december2026).subscribe({
-        next: resolve,
-        error: reject,
-      });
-    });
+    const result = await resolve(loadMonth, december2026);
 
-    expect(result).toEqual(december2026);
+    expect(result.month).toEqual(december2026);
+    expect(result.prefetchedView).toBeNull();
   });
 
   it('checks at most maxLookahead months after the current month', async () => {
@@ -121,12 +118,7 @@ describe('resolveInitialDisplayMonth', () => {
       return of(emptyVm());
     };
 
-    await new Promise<void>((resolve, reject) => {
-      resolveInitialDisplayMonth(loadMonth, december2026, 3).subscribe({
-        next: () => resolve(),
-        error: reject,
-      });
-    });
+    await resolve(loadMonth, december2026, 3);
 
     expect(loads).toEqual(['2026-12', '2027-1', '2027-2', '2027-3']);
   });

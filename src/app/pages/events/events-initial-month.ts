@@ -10,6 +10,16 @@ export interface MonthRef {
   readonly month: number;
 }
 
+export interface InitialDisplayMonthResolution {
+  readonly month: MonthRef;
+  /**
+   * View model from the lookup that chose {@link month}. When set, the calendar
+   * can render without repeating that HTTP request. Null forces a fresh fetch
+   * (e.g. when the initial request failed).
+   */
+  readonly prefetchedView: EventsMonthViewModel | null;
+}
+
 export function shiftMonth(current: MonthRef, delta: number): MonthRef {
   const d = new Date(current.year, current.month - 1 + delta, 1);
   return { year: d.getFullYear(), month: d.getMonth() + 1 };
@@ -25,35 +35,44 @@ export function resolveInitialDisplayMonth(
   loadMonth: LoadMonthFn,
   start: MonthRef,
   maxLookahead: number = EVENTS_EMPTY_MONTH_LOOKAHEAD_MAX,
-): Observable<MonthRef> {
+): Observable<InitialDisplayMonthResolution> {
   return loadMonth(start.year, start.month).pipe(
     concatMap((firstVm) => {
       if (firstVm.events.length > 0) {
-        return of(start);
+        return of({ month: start, prefetchedView: firstVm });
       }
-      return scanAheadForEvents(loadMonth, start, start, maxLookahead);
+      return scanAheadForEvents(loadMonth, start, firstVm, start, maxLookahead);
     }),
-    catchError(() => of(start)),
+    catchError(() => of({ month: start, prefetchedView: null })),
   );
 }
 
 function scanAheadForEvents(
   loadMonth: LoadMonthFn,
   start: MonthRef,
+  emptyStartVm: EventsMonthViewModel,
   cursor: MonthRef,
   remaining: number,
-): Observable<MonthRef> {
+): Observable<InitialDisplayMonthResolution> {
   if (remaining <= 0) {
-    return of(start);
+    return of({ month: start, prefetchedView: emptyStartVm });
   }
   const next = shiftMonth(cursor, 1);
   return loadMonth(next.year, next.month).pipe(
     concatMap((vm) => {
       if (vm.events.length > 0) {
-        return of(next);
+        return of({ month: next, prefetchedView: vm });
       }
-      return scanAheadForEvents(loadMonth, start, next, remaining - 1);
+      return scanAheadForEvents(loadMonth, start, emptyStartVm, next, remaining - 1);
     }),
-    catchError(() => of(start)),
+    catchError(() => of({ month: start, prefetchedView: emptyStartVm })),
   );
+}
+
+export function monthRefKey(ref: MonthRef): string {
+  return `${ref.year}-${ref.month}`;
+}
+
+export function sameMonthRef(a: MonthRef, b: MonthRef): boolean {
+  return a.year === b.year && a.month === b.month;
 }

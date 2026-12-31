@@ -266,6 +266,7 @@
   }
 
   &__date-label {
+    font-family: var(--gcc-font-nav);
     font-size: 15px;
     font-weight: 600;
     color: var(--gcc-navy);
@@ -273,10 +274,27 @@
   }
 
   &__date-time {
+    font-family: var(--gcc-font-nav);
     font-size: 14px;
     font-weight: 400;
     color: var(--gcc-text-secondary);
     line-height: 1.4;
+  }
+
+  @media (max-width: 640px) {
+    &__date-row span.event-details-dialog__date-time {
+      font-family: var(--gcc-font-nav);
+      font-size: 14px;
+      font-weight: 400;
+      font-style: normal;
+      color: var(--gcc-text-secondary);
+      line-height: 1.4;
+    }
+
+    &__date-row span.event-details-dialog__date-label {
+      font-weight: 600;
+      color: var(--gcc-navy);
+    }
   }
 
   &__date-cal {

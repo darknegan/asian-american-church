@@ -58,25 +58,50 @@
           </figure>
         }
 
-        <p class="event-details-dialog__meta event-details-dialog__meta--schedule">
-          <svg class="event-details-dialog__meta-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path
-              d="M17 1v4h-4M7 23v-4h4"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.7"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-            <path
-              d="M20 9a8 8 0 0 0-14-3M4 15a8 8 0 0 0 14 3"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.7"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
+        <p
+          class="event-details-dialog__meta event-details-dialog__meta--schedule"
+          [attr.data-schedule-icon]="dialogGroup.recurring ? 'recurring' : 'single'"
+        >
+          @if (dialogGroup.recurring) {
+            <svg class="event-details-dialog__meta-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M17 1v4h-4M7 23v-4h4"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M20 9a8 8 0 0 0-14-3M4 15a8 8 0 0 0 14 3"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          } @else {
+            <svg class="event-details-dialog__meta-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <rect
+                x="3"
+                y="5"
+                width="18"
+                height="16"
+                rx="1"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+              />
+              <path
+                d="M16 3v4M8 3v4M3 11h18"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+              />
+            </svg>
+          }
           <span class="event-details-dialog__meta-text">{{ scheduleSummary() }}</span>
         </p>
 

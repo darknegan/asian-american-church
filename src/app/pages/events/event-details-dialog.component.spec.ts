@@ -153,6 +153,35 @@ describe('EventDetailsDialogComponent', () => {
     openDialog();
     expect(component.focusTrapWrapsFromLast()).toBe(true);
   });
+
+  it('uses repeat icon for recurring schedule and calendar icon for one-off', () => {
+    openDialog();
+    let el = fixture.nativeElement as HTMLElement;
+    expect(
+      el.querySelector('.event-details-dialog__meta--schedule')?.getAttribute('data-schedule-icon'),
+    ).toBe('recurring');
+
+    const oneOff = groupOccurrences([
+      ev({
+        id: '1',
+        eventId: 'trip',
+        startsAt: '2027-01-31T20:00:00.000Z',
+        endsAt: '2027-01-31T21:30:00.000Z',
+        title: 'Mission Trip Interest Meeting',
+        dateLabel: 'Sunday, January 31',
+        timeRange: '2:00 PM – 3:30 PM',
+      }),
+    ])[0]!;
+    component.open(oneOff, trigger);
+    fixture.detectChanges();
+
+    el = fixture.nativeElement as HTMLElement;
+    const scheduleMeta = el.querySelector('.event-details-dialog__meta--schedule');
+    expect(scheduleMeta?.getAttribute('data-schedule-icon')).toBe('single');
+    expect(scheduleMeta?.querySelector('rect')).not.toBeNull();
+    expect(scheduleMeta?.textContent).toContain('Sunday, January 31');
+    expect(scheduleMeta?.textContent).not.toContain('Every');
+  });
 });
 
 function elDialog(fixture: ComponentFixture<EventDetailsDialogComponent>): HTMLDialogElement {

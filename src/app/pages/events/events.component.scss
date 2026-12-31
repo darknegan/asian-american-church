@@ -253,7 +253,9 @@
     overscroll-behavior-x: contain;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
-    padding-block: 0.1rem 0.2rem;
+    padding-block: 6px;
+    padding-inline: 6px;
+    margin-block: -6px;
     scroll-snap-type: x proximity;
 
     &::-webkit-scrollbar {

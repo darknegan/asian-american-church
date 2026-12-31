@@ -8,7 +8,8 @@ import {
   signal,
 } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, Subject, of } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 
 import {
   CHURCH_CENTER_EVENT_REQUEST_URL,
@@ -26,10 +27,20 @@ import {
   FeaturedEvent,
   categoryTagSlug,
 } from './events.models';
-import { resolveInitialDisplayMonth, shiftMonth } from './events-initial-month';
+import {
+  type MonthRef,
+  resolveInitialDisplayMonth,
+  sameMonthRef,
+  shiftMonth,
+} from './events-initial-month';
 import { EventsService, type EventsMonthViewModel } from './events.service';
 
 type FilterId = CategoryFilter['id'];
+
+interface BootstrapPrefetchedMonth {
+  readonly month: MonthRef;
+  readonly view: EventsMonthViewModel;
+}
 
 @Component({
   selector: 'app-events',
@@ -48,7 +59,9 @@ export class EventsComponent {
 
   /** False until initial empty-month lookahead finishes (avoids flashing an empty month). */
   private readonly monthBootstrapComplete = signal(false);
-  private readonly bootstrapPrefetchedView = signal<EventsMonthViewModel | null>(null);
+  private readonly userOverrodeBootstrap = signal(false);
+  private readonly bootstrapPrefetched = signal<BootstrapPrefetchedMonth | null>(null);
+  private readonly bootstrapCancel$ = new Subject<void>();
   private readonly viewMonth = signal(this.currentMonthSeed());
 
   constructor() {
@@ -57,14 +70,27 @@ export class EventsComponent {
       (year, month) => this.eventsService.loadMonth(year, month),
       seed,
     )
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(takeUntil(this.bootstrapCancel$), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (resolution) => {
+          if (this.userOverrodeBootstrap()) {
+            return;
+          }
           this.viewMonth.set(resolution.month);
-          this.bootstrapPrefetchedView.set(resolution.prefetchedView);
+          if (resolution.prefetchedView) {
+            this.bootstrapPrefetched.set({
+              month: resolution.month,
+              view: resolution.prefetchedView,
+            });
+          } else {
+            this.bootstrapPrefetched.set(null);
+          }
           this.monthBootstrapComplete.set(true);
         },
         error: () => {
+          if (this.userOverrodeBootstrap()) {
+            return;
+          }
           this.monthBootstrapComplete.set(true);
         },
       });
@@ -83,10 +109,12 @@ export class EventsComponent {
       if (params === undefined) {
         return EMPTY;
       }
-      const prefetched = this.bootstrapPrefetchedView();
+      const prefetched = this.bootstrapPrefetched();
       if (prefetched) {
-        this.bootstrapPrefetchedView.set(null);
-        return of(prefetched);
+        this.bootstrapPrefetched.set(null);
+        if (sameMonthRef(params, prefetched.month)) {
+          return of(prefetched.view);
+        }
       }
       return this.eventsService.loadMonth(params.year, params.month);
     },
@@ -151,13 +179,25 @@ export class EventsComponent {
   }
 
   previousMonth(): void {
+    this.cancelBootstrapForUserNavigation();
     this.viewMonth.update((m) => shiftMonth(m, -1));
     this.activeFilter.set('all');
   }
 
   nextMonth(): void {
+    this.cancelBootstrapForUserNavigation();
     this.viewMonth.update((m) => shiftMonth(m, 1));
     this.activeFilter.set('all');
+  }
+
+  private cancelBootstrapForUserNavigation(): void {
+    if (this.monthBootstrapComplete()) {
+      return;
+    }
+    this.userOverrodeBootstrap.set(true);
+    this.bootstrapCancel$.next();
+    this.bootstrapPrefetched.set(null);
+    this.monthBootstrapComplete.set(true);
   }
 
   rsvpHref(event: ChurchEvent | FeaturedEvent): string | null {

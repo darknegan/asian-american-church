@@ -183,6 +183,46 @@ describe('EventsComponent', () => {
     httpMock.expectNone((r) => r.url.startsWith('/api/pco/events'));
   });
 
+  it('cancels the pending bootstrap request when Previous is clicked before the seed month responds', async () => {
+    const component = createEvents();
+
+    const decReq = httpMock.expectOne((r) => monthQuery(r.urlWithParams) === '2026-12');
+    component.previousMonth();
+    await detect();
+
+    expect(decReq.cancelled).toBe(true);
+
+    flushForMonth(httpMock, '2026-11', responseWithNEvents('2026-11', 4));
+    await detect();
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.textContent).toContain('November 2026');
+    expect(el.textContent).toContain('4 events this month');
+    httpMock.expectNone((r) => r.url.startsWith('/api/pco/events'));
+  });
+
+  it('cancels lookahead and stays on November when Previous is clicked after an empty December', async () => {
+    const component = createEvents();
+
+    flushForMonth(httpMock, '2026-12', emptyMonthResponse('2026-12'));
+    await detect();
+
+    const janReq = httpMock.expectOne((r) => monthQuery(r.urlWithParams) === '2027-01');
+    component.previousMonth();
+    await detect();
+
+    expect(janReq.cancelled).toBe(true);
+
+    flushForMonth(httpMock, '2026-11', responseWithNEvents('2026-11', 2));
+    await detect();
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.textContent).toContain('November 2026');
+    expect(el.textContent).toContain('2 events this month');
+    expect(el.textContent).not.toContain('January 2027');
+    httpMock.expectNone((r) => monthQuery(r.urlWithParams) === '2027-01');
+  });
+
   it('does not auto-advance when the user navigates to an empty month', async () => {
     const component = createEvents();
 

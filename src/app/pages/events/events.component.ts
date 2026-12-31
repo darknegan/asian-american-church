@@ -7,7 +7,6 @@ import {
   inject,
   signal,
   viewChild,
-  ElementRef,
   effect,
 } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -54,6 +53,7 @@ import {
   FeaturedEvent,
   categoryTagSlug,
 } from './events.models';
+import { EventDetailsDialogComponent } from './event-details-dialog.component';
 import { EventsRichTextComponent } from './events-rich-text.component';
 import { EventsService, type EventsMonthViewModel } from './events.service';
 
@@ -67,7 +67,12 @@ interface BootstrapPrefetchedMonth {
 @Component({
   selector: 'app-events',
   standalone: true,
-  imports: [NgOptimizedImage, NgTemplateOutlet, EventsRichTextComponent],
+  imports: [
+    NgOptimizedImage,
+    NgTemplateOutlet,
+    EventsRichTextComponent,
+    EventDetailsDialogComponent,
+  ],
   templateUrl: './events.component.html',
   styleUrl: './events.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -79,7 +84,7 @@ export class EventsComponent {
   readonly eventRequestUrl = CHURCH_CENTER_EVENT_REQUEST_URL;
   readonly eventRequestConfigured = isChurchCenterEventRequestConfigured();
 
-  readonly detailsDialog = viewChild<ElementRef<HTMLDialogElement>>('detailsDialog');
+  readonly eventDetailsDialog = viewChild(EventDetailsDialogComponent);
 
   /** False until initial empty-month lookahead finishes (avoids flashing an empty month). */
   private readonly monthBootstrapComplete = signal(false);
@@ -90,8 +95,6 @@ export class EventsComponent {
   private readonly autoAdvanceFromMonth = signal<MonthRef | null>(null);
   private readonly brokenImages = signal<ReadonlySet<string>>(new Set());
   private readonly excerptLimit = signal(190);
-  readonly detailsGroup = signal<GroupedOccurrence | null>(null);
-
   constructor() {
     if (typeof window !== 'undefined') {
       const syncLimit = (): void => {
@@ -141,13 +144,6 @@ export class EventsComponent {
       this.brokenImages.set(new Set());
     });
 
-    effect(() => {
-      const group = this.detailsGroup();
-      const el = this.detailsDialog()?.nativeElement;
-      if (group && el && !el.open) {
-        el.showModal();
-      }
-    });
   }
 
   readonly monthLabel = computed(() => formatMonthYear(this.viewMonth()));
@@ -396,25 +392,10 @@ export class EventsComponent {
     return titleExceptions(group);
   }
 
-  openDetails(group: GroupedOccurrence): void {
-    this.detailsGroup.set(group);
-  }
-
-  closeDetails(): void {
-    this.detailsGroup.set(null);
-    const el = this.detailsDialog()?.nativeElement;
-    if (el?.open) {
-      el.close();
-    }
-  }
-
-  onDialogClosed(): void {
-    this.detailsGroup.set(null);
-  }
-
-  onDialogClick(event: MouseEvent): void {
-    if (event.target === this.detailsDialog()?.nativeElement) {
-      this.closeDetails();
+  openDetails(group: GroupedOccurrence, event: Event): void {
+    const trigger = event.currentTarget;
+    if (trigger instanceof HTMLElement) {
+      this.eventDetailsDialog()?.open(group, trigger);
     }
   }
 

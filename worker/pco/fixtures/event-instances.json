@@ -112,6 +112,9 @@
         "registration_url": null,
         "church_center_url": "https://gospelcommchurch.churchcenter.com/registrations/events/501",
         "owner": { "name": "Internal Owner", "email": "owner-secret@example.com" }
+      },
+      "relationships": {
+        "calendar": { "data": { "type": "Calendar", "id": "223431" } }
       }
     },
     {
@@ -126,6 +129,9 @@
         "registration_url": "https://gospelcommchurch.churchcenter.com/registrations/events/502",
         "church_center_url": "https://gospelcommchurch.churchcenter.com/calendar/event/502",
         "owner": { "email": "private@example.com", "phone": "555-0199" }
+      },
+      "relationships": {
+        "calendar": { "data": { "type": "Calendar", "id": "115060" } }
       }
     },
     {
@@ -139,6 +145,9 @@
         "featured": false,
         "registration_url": null,
         "church_center_url": "https://gospelcommchurch.churchcenter.com/calendar/event/503"
+      },
+      "relationships": {
+        "calendar": { "data": { "type": "Calendar", "id": "115060" } }
       }
     },
     {
@@ -152,6 +161,9 @@
         "featured": false,
         "registration_url": "https://gospelcommchurch.churchcenter.com/registrations/events/504",
         "church_center_url": "https://gospelcommchurch.churchcenter.com/calendar/event/504"
+      },
+      "relationships": {
+        "calendar": { "data": { "type": "Calendar", "id": "223433" } }
       }
     },
     {
@@ -165,6 +177,9 @@
         "featured": false,
         "registration_url": null,
         "church_center_url": "https://gospelcommchurch.churchcenter.com/calendar/event/505"
+      },
+      "relationships": {
+        "calendar": { "data": { "type": "Calendar", "id": "196795" } }
       }
     },
     {
@@ -204,6 +219,31 @@
       "type": "Tag",
       "id": "t-youth",
       "attributes": { "name": "Youth & Students" }
+    },
+    {
+      "type": "Calendar",
+      "id": "115060",
+      "attributes": {
+        "name": "Gospel Community Church",
+        "description": "fixture-only — must not leak",
+        "color": "#073b73",
+        "owner_name": "fixture owner"
+      }
+    },
+    {
+      "type": "Calendar",
+      "id": "223431",
+      "attributes": { "name": "Equip Courses", "color": "#aa5500" }
+    },
+    {
+      "type": "Calendar",
+      "id": "223433",
+      "attributes": { "name": "FBC Rogers Collaboration", "color": "#228822" }
+    },
+    {
+      "type": "Calendar",
+      "id": "196795",
+      "attributes": { "name": "Men's Ministry", "color": "#112233" }
     }
   ]
 }

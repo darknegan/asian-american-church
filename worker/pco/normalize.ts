@@ -1,4 +1,5 @@
 import { isInstantInChicagoMonth, parseMonthKey } from './chicago-calendar';
+import { resolveEventCategory } from './event-category';
 import { plainTextFromMaybeHtml } from './html-to-plain-text';
 import type {
   EventsQuery,
@@ -23,6 +24,7 @@ const ALLOWLISTED_RESPONSE_KEYS = new Set([
   'registrationUrl',
   'churchCenterUrl',
   'tagNames',
+  'category',
 ]);
 
 function asString(value: unknown): string | null {
@@ -160,6 +162,15 @@ export function normalizeEventInstancesDocument(
 
     const tagNames = collectTagNames(instance, event, included);
 
+    const calendarRef = event ? relatedIds(event, 'calendar')[0] : undefined;
+    const calendar = calendarRef
+      ? included.get(`${calendarRef.type}:${calendarRef.id}`)
+      : undefined;
+    const category = resolveEventCategory(
+      calendarRef?.id,
+      asString(calendar?.attributes?.['name']),
+    );
+
     const normalized: NormalizedPcoEvent = {
       id: instance.id,
       eventId: eventRef?.id ?? instance.id,
@@ -175,6 +186,7 @@ export function normalizeEventInstancesDocument(
       registrationUrl: asString(eventAttrs['registration_url']),
       churchCenterUrl: resolveChurchCenterUrl(instAttrs, eventAttrs),
       tagNames,
+      category,
     };
 
     if (!normalized.startsAt) continue;

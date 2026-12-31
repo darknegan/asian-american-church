@@ -17,7 +17,8 @@ function dto(partial: Partial<PcoEventDto> & Pick<PcoEventDto, 'id' | 'startsAt'
     featured: partial.featured ?? false,
     registrationUrl: null,
     churchCenterUrl: null,
-    tagNames: partial.tagNames ?? ['Worship Gatherings'],
+    tagNames: partial.tagNames ?? [],
+    category: partial.category ?? 'Gospel Community Church',
     ...partial,
   };
 }
@@ -26,7 +27,7 @@ function churchEvent(
   partial: Partial<ChurchEvent> & Pick<ChurchEvent, 'id' | 'startsAt'>,
 ): ChurchEvent {
   return {
-    category: 'Worship',
+    category: 'Gospel Community Church',
     day: 'Sun',
     date: '1',
     month: 'Dec',
@@ -157,7 +158,7 @@ describe('mapPcoResponse', () => {
           title: 'Sunday worship & communion',
           startsAt: '2026-12-20T16:00:00Z',
           endsAt: '2026-12-20T18:00:00Z',
-          tagNames: ['Worship Gatherings'],
+          category: 'Gospel Community Church',
         }),
       ],
       meta: { from: null, to: null, month: '2026-12' },
@@ -168,5 +169,27 @@ describe('mapPcoResponse', () => {
     expect(worship?.day.toLowerCase()).toMatch(/^sun/);
     expect(worship?.date).toBe('20');
     expect(worship?.dateLabel).toContain('Sunday');
+    expect(worship?.category).toBe('Gospel Community Church');
+  });
+
+  it('uses API category and defaults unknown values to Gospel Community Church', () => {
+    const response: PcoEventsApiResponse = {
+      events: [
+        dto({
+          id: 'equip',
+          startsAt: '2026-12-10T17:00:00Z',
+          category: 'Equip Courses',
+        }),
+        dto({
+          id: 'bad',
+          startsAt: '2026-12-11T17:00:00Z',
+          category: 'Legacy Worship',
+        }),
+      ],
+      meta: { from: null, to: null, month: '2026-12' },
+    };
+    const vm = mapPcoResponse(response, { year: 2026, month: 12 });
+    expect(vm.events.find((e) => e.id === 'equip')?.category).toBe('Equip Courses');
+    expect(vm.events.find((e) => e.id === 'bad')?.category).toBe('Gospel Community Church');
   });
 });

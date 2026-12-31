@@ -23,7 +23,7 @@ export function buildPcoUrl(params: FetchEventInstancesParams): string {
   url.searchParams.set('filter', 'future,not_canceled,event_request_approved');
   url.searchParams.set('order', 'starts_at');
   url.searchParams.set('per_page', '100');
-  url.searchParams.set('include', 'event,event.tags,event_times,tags');
+  url.searchParams.set('include', 'event,event.calendar,event.tags,event_times,tags');
   url.searchParams.set(
     'fields[EventInstance]',
     'starts_at,ends_at,location,name,church_center_url,event,tags',

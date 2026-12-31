@@ -22,4 +22,5 @@ export interface PcoEventDto {
   readonly registrationUrl: string | null;
   readonly churchCenterUrl: string | null;
   readonly tagNames: readonly string[];
+  readonly category: string;
 }

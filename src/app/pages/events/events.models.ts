@@ -35,27 +35,23 @@ export function categoryTagSlug(category: EventCategory): string {
 
 export interface ChurchEvent {
   readonly id: string;
+  readonly eventId: string;
   readonly category: EventCategory;
+  readonly featured: boolean;
   readonly day: string;
   readonly date: string;
   readonly month: string;
   readonly dateLabel: string;
   readonly timeRange: string;
-  readonly location: string;
+  readonly location: string | null;
   readonly title: string;
   readonly description: string;
-  readonly imageSrc: string;
+  readonly imageUrl: string | null;
   readonly alt: string;
   readonly startsAt: string;
   readonly endsAt: string;
   readonly registrationUrl: string | null;
   readonly churchCenterUrl: string | null;
-}
-
-export interface EventGroup {
-  readonly label: string;
-  readonly range: string;
-  readonly events: readonly ChurchEvent[];
 }
 
 export type FeaturedEvent = ChurchEvent;

@@ -1,5 +1,5 @@
 <article class="events">
-  <section class="gcc-page-hero" aria-labelledby="events-heading">
+  <section class="gcc-page-hero events-hero" aria-labelledby="events-heading">
     <div class="gcc-container hero__inner">
       <h1 id="events-heading" class="gcc-page-hero__title">events</h1>
       <p class="hero__lede">
@@ -9,203 +9,229 @@
     </div>
   </section>
 
-  <section class="hero-tools" aria-label="Month picker">
-    <div class="gcc-container hero-tools__inner">
-      <button type="button" class="hero-tools__nav" aria-label="Previous month" (click)="previousMonth()">
-        &larr;
-      </button>
-      <div class="hero-tools__label">
-        <p class="hero-tools__month">{{ monthLabel() }}</p>
-        <p class="hero-tools__count">
-          @if (isLoading()) {
-            Loading events…
-          } @else {
-            {{ monthEventCount() }} events this month
-          }
-        </p>
+  <section class="controls" aria-label="Browse events">
+    <div class="gcc-container">
+      @if (autoAdvanceNoticeLead(); as lead) {
+        <div class="notice" role="status">
+          <svg class="icon notice__icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7" />
+            <path d="M12 11v6M12 7h.01" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          </svg>
+          <span>
+            <strong>{{ lead }}</strong>
+            {{ autoAdvanceNoticeRest() }}
+          </span>
+        </div>
+      }
+
+      <div class="month-bar">
+        <div class="month-heading">
+          <h2 class="month-title">{{ monthLabel() }}</h2>
+          <p class="month-count">
+            @if (isLoading()) {
+              Loading…
+            } @else {
+              {{ monthEventCount() }} {{ monthEventCount() === 1 ? 'event' : 'events' }}
+            }
+          </p>
+        </div>
+        <div class="month-right">
+          <p class="sort">Sort: <strong>Upcoming</strong></p>
+          <nav class="month-nav" aria-label="Choose a month">
+            <button
+              type="button"
+              class="month-nav__btn"
+              [attr.aria-label]="'Previous month: ' + prevMonthNavLabel()"
+              (click)="previousMonth()"
+            >
+              <span aria-hidden="true">←</span>
+              <span>{{ prevMonthNavLabel() }}</span>
+            </button>
+            <button
+              type="button"
+              class="month-nav__btn"
+              [attr.aria-label]="'Next month: ' + nextMonthNavLabel()"
+              (click)="nextMonth()"
+            >
+              <span>{{ nextMonthNavLabel() }}</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </nav>
+        </div>
       </div>
-      <button type="button" class="hero-tools__nav" aria-label="Next month" (click)="nextMonth()">
-        &rarr;
-      </button>
+
+      <div class="filter-row">
+        <ul class="filters" aria-label="Filter by category">
+          @for (f of filters(); track f.id) {
+            <li>
+              <button
+                type="button"
+                class="chip"
+                [class.chip--zero]="f.count === 0"
+                [class.chip--active]="activeFilter() === f.id"
+                [attr.aria-pressed]="activeFilter() === f.id"
+                (click)="setFilter(f.id)"
+              >
+                {{ f.label }}
+                <span class="chip__count">{{ f.count }}</span>
+              </button>
+            </li>
+          }
+        </ul>
+      </div>
     </div>
   </section>
 
   @if (loadError()) {
     <section class="gcc-container timeline__status" aria-live="polite">
       <p class="timeline__empty">{{ loadError() }}</p>
-      <button type="button" class="gcc-btn gcc-btn--outline-events" (click)="reload()">Try again</button>
+      <button type="button" class="events-btn events-btn--outline" (click)="reload()">Try again</button>
     </section>
   }
 
-  @if (featured(); as feat) {
-    <section class="featured" aria-labelledby="featured-heading">
-      <div class="gcc-container featured__inner">
-        <figure class="featured__media">
-          @if (isRemoteImage(feat.imageSrc)) {
-            <img
-              [src]="feat.imageSrc"
-              width="1200"
-              height="900"
-              [alt]="feat.alt"
-              class="featured__img"
-            />
-          } @else {
-            <img
-              [ngSrc]="feat.imageSrc"
-              width="1200"
-              height="900"
-              priority
-              [alt]="feat.alt"
-              class="featured__img"
-            />
-          }
-          <figcaption class="featured__tag">
-            Featured · {{ feat.category }}
-          </figcaption>
-        </figure>
-        <div class="featured__body">
-          <div class="featured__date">
-            <span class="featured__date-day">{{ feat.day }}</span>
-            <span class="featured__date-num">{{ feat.date }}</span>
-            <span class="featured__date-month">{{ feat.month }}</span>
-          </div>
-          <h2 id="featured-heading" class="featured__title">{{ feat.title }}</h2>
-          <dl class="featured__meta">
-            <div>
-              <dt>When</dt>
-              <dd>{{ feat.dateLabel }} · {{ feat.timeRange }}</dd>
-            </div>
-            <div>
-              <dt>Where</dt>
-              <dd>{{ feat.location }}</dd>
-            </div>
-          </dl>
-          <p class="featured__text">{{ feat.description }}</p>
-          <div class="featured__actions">
-            @if (rsvpHref(feat); as href) {
-              <a
-                [href]="href"
-                class="gcc-btn gcc-btn--white"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                RSVP &amp; DETAILS
-              </a>
-            }
-            <button type="button" class="gcc-btn gcc-btn--outline-events" (click)="addToCalendar(feat)">
-              ADD TO CALENDAR
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
-  }
-
-  <section class="filter" aria-label="Event filters">
-    <div class="gcc-container filter__inner">
-      <ul class="filter__list" role="tablist">
-        @for (f of filters(); track f.id) {
-          <li>
-            <button
-              type="button"
-              role="tab"
-              [attr.aria-selected]="activeFilter() === f.id"
-              class="filter__pill"
-              [class.filter__pill--active]="activeFilter() === f.id"
-              (click)="setFilter(f.id)"
-            >
-              {{ f.label }}
-              <span class="filter__count">{{ f.count }}</span>
-            </button>
-          </li>
-        }
-      </ul>
-      <div class="filter__sort">
-        <span class="filter__sort-label">Sort:</span>
-        <span class="filter__sort-value">Upcoming</span>
-      </div>
-    </div>
-  </section>
-
-  <section class="timeline" aria-label="Event timeline">
+  <section class="listing" aria-live="polite">
     <div class="gcc-container">
       @if (isLoading() && !loadError()) {
         <p class="timeline__empty">Loading the calendar…</p>
-      }
-
-      @for (group of visibleGroups(); track group.label) {
-        <div class="group">
-          <header class="group__head">
-            <p class="group__label">{{ group.label }}</p>
-            <p class="group__range">{{ group.range }}</p>
-          </header>
-
-          <ul class="group__list">
-            @for (event of group.events; track event.id) {
-              <li class="event-card">
-                <div class="event-card__date">
-                  <span class="event-card__day">{{ event.day }}</span>
-                  <span class="event-card__num">{{ event.date }}</span>
-                  <span class="event-card__month">{{ event.month }}</span>
-                </div>
-
-                <figure class="event-card__thumb">
-                  @if (isRemoteImage(event.imageSrc)) {
-                    <img
-                      [src]="event.imageSrc"
-                      width="300"
-                      height="300"
-                      [alt]="event.alt"
-                      class="event-card__img"
-                    />
-                  } @else {
-                    <img
-                      [ngSrc]="event.imageSrc"
-                      width="300"
-                      height="300"
-                      [alt]="event.alt"
-                      class="event-card__img"
-                    />
-                  }
-                </figure>
-
-                <div class="event-card__body">
-                  <div class="event-card__tags">
-                    <span [class]="categoryTagClass(event.category)">{{ event.category }}</span>
-                    <span class="event-card__meta">{{ event.timeRange }} · {{ event.location }}</span>
-                  </div>
-                  <h3 class="event-card__title">{{ event.title }}</h3>
-                  <p class="event-card__desc">{{ event.description }}</p>
-                </div>
-
-                @if (rsvpHref(event); as detailsHref) {
-                  <a
-                    [href]="detailsHref"
-                    class="event-card__btn gcc-btn gcc-btn--navy"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    DETAILS
-                  </a>
+      } @else if (!loadError()) {
+        @if (featuredGroup(); as featGroup) {
+          <article class="featured" aria-labelledby="featured-title">
+            @if (showImage(featGroup)) {
+              <figure class="featured__media">
+                @if (isRemoteImage(featGroup.imageUrl!)) {
+                  <img
+                    [src]="featGroup.imageUrl!"
+                    width="800"
+                    height="600"
+                    [alt]="featGroup.title"
+                    class="featured__img"
+                    (error)="onImageError(featGroup.id)"
+                  />
                 } @else {
-                  <button
-                    type="button"
-                    class="event-card__btn gcc-btn gcc-btn--outline-events"
-                    (click)="addToCalendar(event)"
-                  >
-                    ADD TO CAL
-                  </button>
+                  <img
+                    [ngSrc]="featGroup.imageUrl!"
+                    width="800"
+                    height="600"
+                    priority
+                    [alt]="featGroup.title"
+                    class="featured__img"
+                    (error)="onImageError(featGroup.id)"
+                  />
                 }
-              </li>
+              </figure>
             }
-          </ul>
-        </div>
-      }
+            <div class="featured__body">
+              <div class="featured__tags">
+                <span class="featured__label">Featured</span>
+                <span [class]="categoryTagClass(featGroup.first.category)">{{ featGroup.first.category }}</span>
+              </div>
+              <h2 id="featured-title" class="featured__title">{{ featGroup.title }}</h2>
+              <p class="recurrence recurrence--featured">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  @if (featGroup.recurring) {
+                    <path d="m17 2 4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                  } @else {
+                    <rect x="3" y="5" width="18" height="16" rx="1" fill="none" stroke="currentColor" stroke-width="1.7" />
+                    <path d="M16 3v4M8 3v4M3 11h18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                  }
+                </svg>
+                <span>{{ recurrenceText(featGroup) }}</span>
+              </p>
+              <div class="meta meta--featured">
+                <div>
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                  <span>{{ featGroup.first.timeRange }} CT</span>
+                </div>
+                <div>
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="10" r="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+                  <span>{{ locationText(featGroup.first) }}</span>
+                </div>
+              </div>
+              @if (featGroup.first.description) {
+                <p class="excerpt excerpt--featured">
+                  <app-events-rich-text [segments]="excerptFor(featGroup.first)" />
+                </p>
+              }
+              <div class="featured__actions">
+                @if (registerHref(featGroup.first); as reg) {
+                  <a class="events-btn events-btn--primary events-btn--inverse register" [href]="reg" target="_blank" rel="noopener noreferrer">Register</a>
+                }
+                <button type="button" class="events-btn events-btn--ghost" (click)="openDetails(featGroup)">Details</button>
+                <button type="button" class="events-btn events-btn--ghost" (click)="addToCalendar(featGroup.first)">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="1" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M16 3v4M8 3v4M3 11h18" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+                  Add to Calendar
+                </button>
+              </div>
+            </div>
+          </article>
+        }
 
-      @if (!isLoading() && !loadError() && visibleGroups().length === 0) {
-        <p class="timeline__empty">
-          No events in this category this month. Try another filter or another month.
-        </p>
+        @if (regularGatheringGroups().length > 0) {
+          <section class="section">
+            <header class="section-head">
+              <h2>{{ regularSectionTitle() }}</h2>
+              <p>Weekly events in {{ pastMonthLabel() }}</p>
+            </header>
+            <ul class="event-list">
+              @for (group of regularGatheringGroups(); track group.id) {
+                <li class="event-card" [class.event-card--no-media]="!showImage(group)">
+                  <ng-container *ngTemplateOutlet="eventCard; context: { $implicit: group }" />
+                </li>
+              }
+            </ul>
+          </section>
+        }
+
+        @if (otherUpcomingGroups().length > 0) {
+          <section class="section">
+            <header class="section-head">
+              <h2>Other upcoming events</h2>
+              <p>{{ otherUpcomingGroups().length === 1 ? '1 event' : otherUpcomingGroups().length + ' events' }}</p>
+            </header>
+            <ul class="event-list">
+              @for (group of otherUpcomingGroups(); track group.id) {
+                <li class="event-card" [class.event-card--no-media]="!showImage(group)">
+                  <ng-container *ngTemplateOutlet="eventCard; context: { $implicit: group }" />
+                </li>
+              }
+            </ul>
+          </section>
+        }
+
+        @if (upcomingEvents().length === 0) {
+          @if (activeFilter() !== 'all' && monthEvents().length > 0) {
+            <div class="empty">
+              <h2>No upcoming events in this category</h2>
+              <p>No upcoming {{ activeFilter() }} events in {{ monthLabel() }}. Choose another category or month.</p>
+              <button type="button" class="events-btn events-btn--primary" (click)="setFilter('all')">Show all events</button>
+            </div>
+          } @else {
+            <div class="empty">
+              <h2>No upcoming events in {{ pastMonthLabel() }}</h2>
+              <p>Try another month to find upcoming events.</p>
+            </div>
+          }
+        }
+
+        @if (pastEvents().length > 0) {
+          <details class="past" [open]="pastSectionOpen()">
+            <summary>Past events in {{ pastMonthLabel() }} ({{ pastEvents().length }})</summary>
+            <ul class="past-list">
+              @for (group of pastGroups(); track group.id) {
+                <li class="past-item">
+                  <div>
+                    <h3>{{ group.title }}</h3>
+                    <p>
+                      {{ pastOccurrenceDates(group) }}
+                      · {{ group.first.timeRange }} CT · {{ group.first.category }}
+                    </p>
+                  </div>
+                  <button type="button" class="events-btn events-btn--outline" (click)="openDetails(group)">Details</button>
+                </li>
+              }
+            </ul>
+          </details>
+        }
       }
     </div>
   </section>
@@ -231,3 +257,149 @@
     </div>
   </section>
 </article>
+
+<ng-template #eventCard let-group>
+  <time class="date-block" [attr.datetime]="group.first.startsAt" [attr.aria-label]="(group.recurring ? 'Next: ' : '') + group.first.dateLabel">
+    @if (group.recurring) {
+      <span class="date-block__next" aria-hidden="true">Next</span>
+    }
+    <span class="date-block__weekday" aria-hidden="true">{{ group.first.day }}</span>
+    <strong class="date-block__num" aria-hidden="true">{{ group.first.date }}</strong>
+    <span class="date-block__mon" aria-hidden="true">{{ group.first.month }}</span>
+  </time>
+
+  @if (showImage(group)) {
+    <figure class="event-card__media">
+      @if (isRemoteImage(group.imageUrl!)) {
+        <img
+          [src]="group.imageUrl!"
+          width="416"
+          height="234"
+          [alt]="group.title"
+          (error)="onImageError(group.id)"
+        />
+      } @else {
+        <img
+          [ngSrc]="group.imageUrl!"
+          width="416"
+          height="234"
+          [alt]="group.title"
+          (error)="onImageError(group.id)"
+        />
+      }
+    </figure>
+  }
+
+  <div class="event-card__main">
+    <div class="event-card__tags">
+      <span [class]="categoryTagClass(group.first.category)">{{ group.first.category }}</span>
+    </div>
+    <h3 class="event-card__title">{{ group.title }}</h3>
+    <p class="recurrence">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+        @if (group.recurring) {
+          <path d="m17 2 4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+        } @else {
+          <rect x="3" y="5" width="18" height="16" rx="1" fill="none" stroke="currentColor" stroke-width="1.7" />
+          <path d="M16 3v4M8 3v4M3 11h18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+        }
+      </svg>
+      <span>{{ recurrenceText(group) }}</span>
+    </p>
+    <div class="meta">
+      <div>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <span>{{ group.first.timeRange }} CT</span>
+      </div>
+      <div>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="10" r="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+        <span>{{ locationText(group.first) }}</span>
+      </div>
+    </div>
+    @if (group.first.description) {
+      <p class="excerpt">
+        <app-events-rich-text [segments]="excerptFor(group.first)" />
+      </p>
+    }
+    @for (ex of exceptions(group); track ex.shortDate + ex.title) {
+      <p class="exception">
+        <strong>{{ ex.shortDate }}:</strong> {{ ex.title }}
+      </p>
+    }
+  </div>
+
+  <div class="event-card__actions">
+    @if (registerHref(group.first); as reg) {
+      <a class="events-btn events-btn--primary register" [href]="reg" target="_blank" rel="noopener noreferrer">Register</a>
+    }
+    <button type="button" class="events-btn" [class.events-btn--primary]="!registerHref(group.first)" (click)="openDetails(group)">Details</button>
+    <button type="button" class="events-btn" (click)="addToCalendar(group.first)">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="1" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M16 3v4M8 3v4M3 11h18" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+      Add to Calendar
+    </button>
+  </div>
+</ng-template>
+
+<dialog
+  #detailsDialog
+  class="event-dialog"
+  aria-labelledby="dialog-title"
+  (click)="onDialogClick($event)"
+  (close)="onDialogClosed()"
+>
+  @if (detailsGroup(); as dialogGroup) {
+    <div class="event-dialog__inner">
+      <div class="event-dialog__top">
+        <span [class]="categoryTagClass(dialogGroup.first.category)">{{ dialogGroup.first.category }}</span>
+        <button type="button" class="event-dialog__close" (click)="closeDetails()">Close</button>
+      </div>
+      <h2 id="dialog-title">{{ dialogGroup.title }}</h2>
+      @if (showImage(dialogGroup)) {
+        <figure class="event-dialog__media">
+          @if (isRemoteImage(dialogGroup.imageUrl!)) {
+            <img [src]="dialogGroup.imageUrl!" width="600" height="338" [alt]="dialogGroup.title" />
+          } @else {
+            <img [ngSrc]="dialogGroup.imageUrl!" width="600" height="338" [alt]="dialogGroup.title" />
+          }
+        </figure>
+      }
+      <div class="event-dialog__description">
+        @for (para of descriptionParagraphs(dialogGroup.first.description); track $index) {
+          <p>
+            <app-events-rich-text [segments]="parseDescription(para)" />
+          </p>
+        }
+      </div>
+      <div>
+        <h3 class="event-dialog__occ-heading">Dates</h3>
+        <ul class="occurrences">
+          @for (item of dialogGroup.items; track item.id) {
+            <li>
+              <div>
+                {{ item.dateLabel }}
+                <br />
+                {{ item.timeRange }} CT
+                @if (item.title !== dialogGroup.title) {
+                  <br />
+                  <strong>{{ item.title }}</strong>
+                }
+                <br />
+                {{ locationText(item) }}
+                @if (churchCenterHref(item); as cc) {
+                  <br />
+                  <a [href]="cc" target="_blank" rel="noopener noreferrer">View in Church Center</a>
+                }
+                @if (registerHref(item); as reg) {
+                   · <a [href]="reg" target="_blank" rel="noopener noreferrer">Register</a>
+                }
+              </div>
+              @if (!eventIsPast(item)) {
+                <button type="button" class="occurrences__cal" (click)="addToCalendar(item)">Add to Calendar</button>
+              }
+            </li>
+          }
+        </ul>
+      </div>
+    </div>
+  }
+</dialog>

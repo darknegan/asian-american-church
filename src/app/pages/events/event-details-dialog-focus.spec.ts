@@ -45,6 +45,19 @@ describe('event-details-dialog-focus', () => {
     expect(focusable.map((el) => el.id)).toEqual(['first', 'middle', 'last']);
   });
 
+  it('treats visibility:visible on the element as focusable even when an ancestor is visibility:hidden', () => {
+    root.innerHTML = `
+      <div id="wrap" style="visibility:hidden">
+        <button type="button" id="visible-child" style="visibility:visible">Child</button>
+      </div>
+    `;
+    const child = root.querySelector<HTMLElement>('#visible-child')!;
+    mockRects(child);
+
+    expect(isRenderedFocusable(child)).toBe(true);
+    expect(listFocusableElements(root).map((el) => el.id)).toEqual(['visible-child']);
+  });
+
   it('excludes display:none and non-rendered controls', () => {
     const hidden = document.createElement('button');
     hidden.id = 'hidden';

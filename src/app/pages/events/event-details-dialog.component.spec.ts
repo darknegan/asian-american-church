@@ -212,3 +212,134 @@ describe('EventDetailsDialogComponent', () => {
 function elDialog(fixture: ComponentFixture<EventDetailsDialogComponent>): HTMLDialogElement {
   return fixture.nativeElement.querySelector('dialog') as HTMLDialogElement;
 }
+
+function mockDesktopViewport(): void {
+  vi.stubGlobal(
+    'matchMedia',
+    (query: string) =>
+      ({
+        matches: false,
+        media: query,
+        onchange: null,
+        addListener: () => undefined,
+        removeListener: () => undefined,
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+        dispatchEvent: () => false,
+      }) as MediaQueryList,
+  );
+}
+
+function mockPanelLayout(fixture: ComponentFixture<EventDetailsDialogComponent>): void {
+  const panel = fixture.nativeElement.querySelector(
+    '.event-details-dialog__panel',
+  ) as HTMLElement;
+  panel.getBoundingClientRect = () =>
+    ({
+      left: 100,
+      right: 500,
+      top: 50,
+      bottom: 450,
+      x: 100,
+      y: 50,
+      width: 400,
+      height: 400,
+      toJSON: () => ({}),
+    }) as DOMRect;
+}
+
+function dispatchBackdropGesture(
+  dialog: HTMLDialogElement,
+  down: { x: number; y: number },
+  up: { x: number; y: number },
+): void {
+  dialog.dispatchEvent(
+    new PointerEvent('pointerdown', {
+      bubbles: true,
+      clientX: down.x,
+      clientY: down.y,
+    }),
+  );
+  dialog.dispatchEvent(
+    new PointerEvent('pointerup', {
+      bubbles: true,
+      clientX: up.x,
+      clientY: up.y,
+    }),
+  );
+  dialog.dispatchEvent(
+    new MouseEvent('click', { bubbles: true, cancelable: true, clientX: up.x, clientY: up.y }),
+  );
+}
+
+describe('EventDetailsDialogComponent backdrop close', () => {
+  let fixture: ComponentFixture<EventDetailsDialogComponent>;
+  let component: EventDetailsDialogComponent;
+  let trigger: HTMLButtonElement;
+
+  beforeEach(async () => {
+    mockDesktopViewport();
+    if (!HTMLDialogElement.prototype.showModal) {
+      HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+        this.open = true;
+      };
+    }
+    if (!HTMLDialogElement.prototype.close) {
+      HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
+        this.open = false;
+        this.dispatchEvent(new Event('close'));
+      };
+    }
+
+    await TestBed.configureTestingModule({
+      imports: [EventDetailsDialogComponent],
+    }).compileComponents();
+
+    trigger = document.createElement('button');
+    document.body.appendChild(trigger);
+    fixture = TestBed.createComponent(EventDetailsDialogComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    trigger.remove();
+    fixture?.destroy();
+    TestBed.resetTestingModule();
+    vi.unstubAllGlobals();
+  });
+
+  function open(): void {
+    component.open(makeRecurringGroup(), trigger);
+    fixture.detectChanges();
+    mockVisibleRects(fixture.nativeElement as HTMLElement);
+    mockPanelLayout(fixture);
+  }
+
+  const backdrop = { x: 20, y: 20 };
+  const panelPoint = { x: 300, y: 200 };
+
+  it('closes when pointerdown and pointerup are both on the backdrop', () => {
+    open();
+    const dialog = elDialog(fixture);
+    dispatchBackdropGesture(dialog, backdrop, backdrop);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).not.toContain('Upcoming dates');
+  });
+
+  it('does not close on panel-to-backdrop drag', () => {
+    open();
+    const dialog = elDialog(fixture);
+    dispatchBackdropGesture(dialog, panelPoint, backdrop);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Upcoming dates');
+  });
+
+  it('does not close on backdrop-to-panel drag', () => {
+    open();
+    const dialog = elDialog(fixture);
+    dispatchBackdropGesture(dialog, backdrop, panelPoint);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Upcoming dates');
+  });
+});

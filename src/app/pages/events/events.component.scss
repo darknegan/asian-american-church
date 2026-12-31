@@ -17,6 +17,11 @@
   }
 }
 
+/* Programmatic focus on close hides outline; keyboard :focus-visible is unchanged. */
+#events-heading:focus:not(:focus-visible) {
+  outline: none;
+}
+
 .events-hero {
   min-height: auto;
   padding-block: clamp(1.75rem, 4vw, 3rem);

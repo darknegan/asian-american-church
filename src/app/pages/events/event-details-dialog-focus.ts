@@ -18,10 +18,11 @@ export function isRenderedFocusable(el: HTMLElement): boolean {
     if (style.display === 'none') {
       return false;
     }
-    if (style.visibility === 'hidden' || style.visibility === 'collapse') {
-      return false;
-    }
     node = node.parentElement;
+  }
+  const selfStyle = getComputedStyle(el);
+  if (selfStyle.visibility === 'hidden' || selfStyle.visibility === 'collapse') {
+    return false;
   }
   return el.getClientRects().length > 0;
 }

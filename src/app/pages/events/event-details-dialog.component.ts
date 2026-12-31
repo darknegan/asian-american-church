@@ -47,7 +47,8 @@ export class EventDetailsDialogComponent {
 
   private returnFocusTarget: HTMLElement | null = null;
   private bodyOverflowRestore: string | null = null;
-  private backdropPointerTarget: EventTarget | null = null;
+  private backdropPointerDown = false;
+  private backdropPointerUp = false;
 
   readonly group = signal<GroupedOccurrence | null>(null);
   readonly brokenImages = signal<ReadonlySet<string>>(new Set());
@@ -98,20 +99,31 @@ export class EventDetailsDialogComponent {
   }
 
   onDialogPointerDown(event: PointerEvent): void {
-    const dialog = this.dialogRef()?.nativeElement;
-    this.backdropPointerTarget = event.target === dialog ? dialog : null;
+    if (this.isMobileViewport()) {
+      return;
+    }
+    this.backdropPointerDown = this.isBackdropPointerPosition(event.clientX, event.clientY);
+    this.backdropPointerUp = false;
+  }
+
+  onDialogPointerUp(event: PointerEvent): void {
+    if (this.backdropPointerDown && !this.isMobileViewport()) {
+      this.backdropPointerUp = this.isBackdropPointerPosition(event.clientX, event.clientY);
+    }
   }
 
   onDialogClick(event: MouseEvent): void {
     const dialog = this.dialogRef()?.nativeElement;
     if (
       event.target === dialog &&
-      this.backdropPointerTarget === dialog &&
+      this.backdropPointerDown &&
+      this.backdropPointerUp &&
       !this.isMobileViewport()
     ) {
       this.close();
     }
-    this.backdropPointerTarget = null;
+    this.backdropPointerDown = false;
+    this.backdropPointerUp = false;
   }
 
   onDialogKeydown(event: KeyboardEvent): void {
@@ -207,7 +219,8 @@ export class EventDetailsDialogComponent {
   private finishClose(): void {
     this.group.set(null);
     this.unlockBodyScroll();
-    this.backdropPointerTarget = null;
+    this.backdropPointerDown = false;
+    this.backdropPointerUp = false;
     const target = this.returnFocusTarget;
     this.returnFocusTarget = null;
     queueMicrotask(() => this.restoreFocus(target));
@@ -252,5 +265,20 @@ export class EventDetailsDialogComponent {
       return false;
     }
     return window.matchMedia('(max-width: 640px)').matches;
+  }
+
+  /** True when the pointer is on the dimmed backdrop, outside the panel box. */
+  private isBackdropPointerPosition(clientX: number, clientY: number): boolean {
+    const panel = this.panelRef()?.nativeElement;
+    if (!panel) {
+      return false;
+    }
+    const rect = panel.getBoundingClientRect();
+    return (
+      clientX < rect.left ||
+      clientX > rect.right ||
+      clientY < rect.top ||
+      clientY > rect.bottom
+    );
   }
 }

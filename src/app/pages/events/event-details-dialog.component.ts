@@ -47,6 +47,7 @@ export class EventDetailsDialogComponent {
 
   private returnFocusTarget: HTMLElement | null = null;
   private bodyOverflowRestore: string | null = null;
+  private backdropPointerTarget: EventTarget | null = null;
 
   readonly group = signal<GroupedOccurrence | null>(null);
   readonly brokenImages = signal<ReadonlySet<string>>(new Set());
@@ -96,11 +97,21 @@ export class EventDetailsDialogComponent {
     this.finishClose();
   }
 
+  onDialogPointerDown(event: PointerEvent): void {
+    const dialog = this.dialogRef()?.nativeElement;
+    this.backdropPointerTarget = event.target === dialog ? dialog : null;
+  }
+
   onDialogClick(event: MouseEvent): void {
     const dialog = this.dialogRef()?.nativeElement;
-    if (event.target === dialog && !this.isMobileViewport()) {
+    if (
+      event.target === dialog &&
+      this.backdropPointerTarget === dialog &&
+      !this.isMobileViewport()
+    ) {
       this.close();
     }
+    this.backdropPointerTarget = null;
   }
 
   onDialogKeydown(event: KeyboardEvent): void {
@@ -196,10 +207,27 @@ export class EventDetailsDialogComponent {
   private finishClose(): void {
     this.group.set(null);
     this.unlockBodyScroll();
+    this.backdropPointerTarget = null;
     const target = this.returnFocusTarget;
     this.returnFocusTarget = null;
-    if (target && typeof target.focus === 'function') {
-      queueMicrotask(() => target.focus());
+    queueMicrotask(() => this.restoreFocus(target));
+  }
+
+  private restoreFocus(preferred: HTMLElement | null): void {
+    if (preferred?.isConnected && typeof preferred.focus === 'function') {
+      preferred.focus();
+      return;
+    }
+    const eventsHeading = document.getElementById('events-heading');
+    if (eventsHeading instanceof HTMLElement) {
+      eventsHeading.tabIndex = -1;
+      eventsHeading.focus();
+      return;
+    }
+    const main = document.querySelector('main');
+    if (main instanceof HTMLElement) {
+      main.tabIndex = -1;
+      main.focus();
     }
   }
 

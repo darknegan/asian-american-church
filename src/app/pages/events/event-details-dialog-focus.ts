@@ -1,9 +1,34 @@
 export const EVENT_DETAILS_FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
 
+/** True when the element can receive focus and is painted (not display:none / hidden / inert). */
+export function isRenderedFocusable(el: HTMLElement): boolean {
+  if (el.hasAttribute('disabled') || el.hidden) {
+    return false;
+  }
+  if (el.tabIndex < 0 && !el.matches('a[href], button, textarea, input, select')) {
+    return false;
+  }
+  if (el.closest('[inert]')) {
+    return false;
+  }
+  let node: HTMLElement | null = el;
+  while (node) {
+    const style = getComputedStyle(node);
+    if (style.display === 'none') {
+      return false;
+    }
+    if (style.visibility === 'hidden' || style.visibility === 'collapse') {
+      return false;
+    }
+    node = node.parentElement;
+  }
+  return el.getClientRects().length > 0;
+}
+
 export function listFocusableElements(root: HTMLElement): HTMLElement[] {
   return Array.from(root.querySelectorAll<HTMLElement>(EVENT_DETAILS_FOCUSABLE_SELECTOR)).filter(
-    (el) => el.tabIndex !== -1 && !el.hasAttribute('disabled'),
+    (el) => isRenderedFocusable(el),
   );
 }
 

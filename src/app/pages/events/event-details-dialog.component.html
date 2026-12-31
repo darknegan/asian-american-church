@@ -3,6 +3,7 @@
   class="event-details-dialog"
   aria-modal="true"
   aria-labelledby="event-details-title"
+  (pointerdown)="onDialogPointerDown($event)"
   (click)="onDialogClick($event)"
   (close)="onDialogClose()"
   (keydown)="onDialogKeydown($event)"

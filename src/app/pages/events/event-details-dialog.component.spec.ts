@@ -28,6 +28,17 @@ function ev(
   };
 }
 
+function mockVisibleRects(root: HTMLElement): void {
+  for (const el of root.querySelectorAll<HTMLElement>('a[href], button')) {
+    const style = el.style.display;
+    if (style === 'none') {
+      continue;
+    }
+    const list = [{ width: 10, height: 10, top: 0, left: 0 }] as unknown as DOMRectList;
+    el.getClientRects = () => list;
+  }
+}
+
 function makeRecurringGroup(): ReturnType<typeof groupOccurrences>[number] {
   const events = [
     ev({
@@ -89,6 +100,7 @@ describe('EventDetailsDialogComponent', () => {
   function openDialog(): void {
     component.open(makeRecurringGroup(), trigger);
     fixture.detectChanges();
+    mockVisibleRects(fixture.nativeElement as HTMLElement);
   }
 
   it('renders title, schedule summary, and Church Center when opened', () => {
@@ -137,6 +149,19 @@ describe('EventDetailsDialogComponent', () => {
     for (const row of el.querySelectorAll('.event-details-dialog__date-row')) {
       expect(row.textContent).not.toContain('626 W. Olive');
     }
+  });
+
+  it('focuses events heading when the trigger is disconnected on close', async () => {
+    const heading = document.createElement('h1');
+    heading.id = 'events-heading';
+    document.body.appendChild(heading);
+    openDialog();
+    trigger.remove();
+    component.close();
+    fixture.detectChanges();
+    await Promise.resolve();
+    expect(document.activeElement).toBe(heading);
+    heading.remove();
   });
 
   it('closes on Escape and returns focus to the trigger', async () => {

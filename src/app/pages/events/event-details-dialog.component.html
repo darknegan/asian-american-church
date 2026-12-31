@@ -8,7 +8,7 @@
   (keydown)="onDialogKeydown($event)"
 >
   @if (group(); as dialogGroup) {
-    <div #panel class="event-details-dialog__panel" role="document">
+    <div #panel class="event-details-dialog__panel">
       <header class="event-details-dialog__header">
         <div class="event-details-dialog__header-row">
           <span [class]="categoryTagClass(dialogGroup.first.category)">{{
@@ -58,7 +58,7 @@
           </figure>
         }
 
-        <p class="event-details-dialog__meta">
+        <p class="event-details-dialog__meta event-details-dialog__meta--schedule">
           <svg class="event-details-dialog__meta-icon" viewBox="0 0 24 24" aria-hidden="true">
             <path
               d="M17 1v4h-4M7 23v-4h4"
@@ -123,20 +123,21 @@
                   >
                     <svg viewBox="0 0 24 24" aria-hidden="true">
                       <rect
-                        x="3"
+                        x="4"
                         y="5"
-                        width="18"
-                        height="16"
+                        width="16"
+                        height="14"
                         rx="1"
                         fill="none"
                         stroke="currentColor"
                         stroke-width="1.7"
                       />
                       <path
-                        d="M16 3v4M8 3v4M3 11h18"
+                        d="M8 3v3M16 3v3M4 10h16M12 14v4M10 16h4"
                         fill="none"
                         stroke="currentColor"
                         stroke-width="1.7"
+                        stroke-linecap="round"
                       />
                     </svg>
                   </button>
@@ -162,7 +163,7 @@
   >
     @if (churchCenterHref(dialogGroup.first); as ccUrl) {
       <a
-        class="event-details-dialog__btn event-details-dialog__btn--primary"
+        class="gcc-btn gcc-btn--navy event-details-dialog__btn"
         [href]="ccUrl"
         target="_blank"
         rel="noopener noreferrer"
@@ -182,7 +183,7 @@
     }
     @if (registerHref(dialogGroup.first); as regUrl) {
       <a
-        class="event-details-dialog__btn event-details-dialog__btn--outline"
+        class="gcc-btn gcc-btn--outline-events event-details-dialog__btn"
         [href]="regUrl"
         target="_blank"
         rel="noopener noreferrer"
@@ -192,7 +193,7 @@
     }
     <button
       type="button"
-      class="event-details-dialog__btn event-details-dialog__btn--outline"
+      class="gcc-btn gcc-btn--outline-events event-details-dialog__btn"
       (click)="addToCalendar(dialogGroup.first)"
     >
       <svg class="event-details-dialog__btn-icon" viewBox="0 0 24 24" aria-hidden="true">

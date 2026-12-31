@@ -98,7 +98,7 @@ describe('EventDetailsDialogComponent', () => {
     expect(el.textContent).toContain('Every Sunday');
     expect(el.textContent).toContain('10:00 AM – 11:45 AM CT');
     expect(el.textContent).toContain('Olive Street');
-    const cc = el.querySelector('a.event-details-dialog__btn--primary');
+    const cc = el.querySelector('a.gcc-btn--navy');
     expect(cc?.textContent).toContain('View in Church Center');
     expect(cc?.getAttribute('href')).toMatch(/^https:\/\//);
   });
